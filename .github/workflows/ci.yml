@@ -39,3 +39,6 @@ jobs:
 
       - name: Ablation suite (dry-run)
         run: python -m radar_agent.l4.ablation --dry-run --out-json /tmp/ablation.json --out-md /tmp/ablation.md
+
+      - name: Repo model audit CLI smoke check
+        run: python -m radar_agent.mcp.cli . --db /tmp/ci_audit.db --exclude-tests --json > /tmp/ci_audit.json

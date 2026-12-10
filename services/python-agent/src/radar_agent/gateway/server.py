@@ -415,6 +415,26 @@ def create_app(
             return _json_error(404, res["error"])
         return JSONResponse(res)
 
+    async def post_audit_repo(request: Request) -> JSONResponse:
+        try:
+            payload = await request.json()
+        except Exception:
+            payload = {}
+        repo_path = str(payload.get("repo_path") or "").strip()
+        if not repo_path:
+            return _json_error(400, "repo_path is required")
+        try:
+            res = gw.audit_repo(
+                repo_path,
+                in_mtok=float(payload.get("in_mtok", 200.0)),
+                out_mtok=float(payload.get("out_mtok", 50.0)),
+                cache_hit_ratio=float(payload.get("cache_hit_ratio", 0.3)),
+                include_tests=bool(payload.get("include_tests", True)),
+            )
+        except (FileNotFoundError, ValueError) as exc:
+            return _json_error(400, str(exc))
+        return JSONResponse(res)
+
     async def get_onboarding_status(_request: Request) -> JSONResponse:
         return JSONResponse(gw.get_onboarding_status())
 
@@ -655,6 +675,7 @@ def create_app(
         api_route("/api/v1/timelines", get_timelines, methods=["GET"], public_demo=True),
         api_route("/api/v1/eval/run", run_eval, methods=["POST"]),
         api_route("/api/v1/eval/grounding-check", post_grounding_check, methods=["POST"], public_demo=True),
+        api_route("/api/v1/audit/repo", post_audit_repo, methods=["POST"]),
         api_route("/api/v1/onboarding/status", get_onboarding_status, methods=["GET"]),
         api_route("/api/v1/onboarding/complete", post_onboarding_complete, methods=["POST"]),
         api_route("/api/v1/events/{id}/ticket", get_event_ticket, methods=["GET"], public_demo=True),

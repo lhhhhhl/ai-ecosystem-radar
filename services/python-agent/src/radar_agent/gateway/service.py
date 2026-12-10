@@ -1236,6 +1236,31 @@ class RadarGatewayEngine:
             structured_diff=payload.get("structured_diff"),
         )
 
+    def audit_repo(
+        self,
+        repo_path: str | Path,
+        *,
+        in_mtok: float = 200.0,
+        out_mtok: float = 50.0,
+        cache_hit_ratio: float = 0.3,
+        include_tests: bool = True,
+        max_files: int = 400,
+    ) -> dict[str, Any]:
+        from radar_agent.mcp.repo_scanner import scan_repository_models
+
+        return scan_repository_models(
+            repo_path,
+            catalog=self.store.list_model_catalog(),
+            deprecations=self.get_deprecation_calendar(),
+            events=self.list_annotated_events(limit=120),
+            compare_fn=self.compare_model,
+            in_mtok=in_mtok,
+            out_mtok=out_mtok,
+            cache_hit_ratio=cache_hit_ratio,
+            include_tests=include_tests,
+            max_files=max_files,
+        )
+
     # ------------------------------------------------------------------
     # Point 5: 3-Step Cold-Start Onboarding (Demo/Live Isolation)
     # ------------------------------------------------------------------

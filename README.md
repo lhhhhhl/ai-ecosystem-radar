@@ -9,16 +9,17 @@
 
 [![Live Demo](https://img.shields.io/badge/在线体验-免登录直接试玩-226247?style=for-the-badge&logo=vercel&logoColor=d7f67c)](https://www.modelscope.cn/studios/huilinlv/ai-ecosystem-radar)
 [![CI](https://github.com/lhhhhhl/ai-ecosystem-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/lhhhhhl/ai-ecosystem-radar/actions/workflows/ci.yml)
+[![MCP Server](https://img.shields.io/badge/MCP%20Server-6%20Tools%20%7C%20Cursor%20%26%20Claude-1f6f54)](CHANGELOG.md)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/自动化测试-33%20项通过-2EA44F?logo=pytest&logoColor=white)](services/python-agent/tests)
+[![Tests](https://img.shields.io/badge/自动化测试-37%20项通过-2EA44F?logo=pytest&logoColor=white)](services/python-agent/tests)
 [![Real-LLM Eval](https://img.shields.io/badge/真实模型评测-127%20样本%20%7C%200%20例编造-05998B)](BENCHMARK.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <p>
   <a href="https://www.modelscope.cn/studios/huilinlv/ai-ecosystem-radar"><strong>🚀 在线体验</strong></a> ·
   <a href="#-界面预览">🖼️ 界面预览</a> ·
+  <a href="#-mcp-接入与代码库体检v020-新增">🔌 MCP &amp; 代码体检</a> ·
   <a href="#-核心做法">✨ 怎么做的</a> ·
-  <a href="#-流程图与技术取舍">🏗️ 架构取舍</a> ·
   <a href="#-真实模型对比测试">📊 对比实测</a> ·
   <a href="#-抓外网踩过的真坑">🛠️ 真实踩坑</a> ·
   <a href="#-本地运行">⚡ 本地运行</a>
@@ -47,7 +48,7 @@
 | **贵模型调用减少** | **`-64.55%`**（从 `189` 次降到 `67` 次，总花费 **`-14.59%`**） | 阿里云百炼 `qwen-flash` + `qwen4-max` 四组实测 ([BENCHMARK.md](BENCHMARK.md)) |
 | **本地规则拦掉的噪音** | **`81.0%`**（标准题集 **`88.5%`**），重要更新 **`0` 漏报** | 127 条样本实测，拦截阶段不花 Token ([eval/ablation_report.json](eval/ablation_report.json)) |
 | **识别准确度与防编造** | **F1 `98.57%`** · 召回 **`100%`** · 分级 **`100%`** · **`0` 例编造** | 价格、下线日期、版本号全部对照原文核查 |
-| **真实外网抓取与测试** | 覆盖 **`169`** 个信源 · **`33/33`** 项测试通过 · 揪出并修复 **`7`** 个空壳页面 | 连续 7 天实抓 53 个外网网站记录 ([docs/LIVE_BAD_CASES.md](docs/LIVE_BAD_CASES.md)) |
+| **真实外网抓取与测试** | 覆盖 **`169`** 个信源 · **`37/37`** 项测试通过 · 揪出并修复 **`7`** 个空壳页面 | 连续 7 天实抓 53 个外网网站记录 ([docs/LIVE_BAD_CASES.md](docs/LIVE_BAD_CASES.md)) |
 
 ---
 
@@ -75,6 +76,48 @@
 ![准确度评测台界面](docs/screenshots/eval-dashboard.png)
 
 </details>
+
+---
+
+## 🔌 MCP 接入与代码库体检（v0.2.0 新增）
+
+除了打开网页看看板，现在可以直接把雷达作为 **MCP Server** 接进 **Cursor / Claude Desktop / Claude Code**，或在命令行跑一行 `radar-audit`，直接扫出你代码仓库里写死的旧模型和 AI 依赖包，定位到 `文件:行号`，标出下线倒计时和同档位省钱替代方案（详见 [CHANGELOG.md](CHANGELOG.md)）。
+
+### 1. 一键体检本地代码仓库（支持接入 CI 门禁）
+
+```bash
+# 扫描当前仓库里的模型 ID 与 AI SDK 依赖，输出 Markdown 风险报告
+radar-audit .
+
+# 接入 CI：非测试代码中检出即将下线的模型时返回非 0 退出码
+radar-audit . --fail-on-critical
+```
+
+### 2. 接入 Cursor / Claude Desktop / Claude Code（标准 stdio MCP）
+
+在客户端的 MCP 配置文件中加入以下几行即可直接对话调用（无需额外起 Web 服务，零新增第三方依赖）：
+
+```json
+{
+  "mcpServers": {
+    "ai-ecosystem-radar": {
+      "command": "python",
+      "args": ["-m", "radar_agent.mcp", "--db", "data/radar_local.db"]
+    }
+  }
+}
+```
+
+### 内置 6 个 MCP 工具
+
+| 工具名 | 能直接帮 Coding Agent 做什么 |
+|---|---|
+| `scan_repo_models` | 扫指定代码库里的模型名（含日期快照别名）和 SDK 依赖，标出 `文件:行号` 下线风险与省钱替代 |
+| `check_model_deprecations` | 查即将下线的模型、剩余天数、红黄绿风险灯与迁移建议 |
+| `compare_model_pricing` | 按月输入/输出 Token 和缓存命中率，横向比价算清换模型每月省多少钱 |
+| `get_recent_ecosystem_events` | 按紧急级别、分类或关键词检索最新调价、下线和破坏性更新 |
+| `ask_radar_kb` | 用自然语言查模型价格、历史变动和公告，返回带原文引用的回答 |
+| `verify_fact_grounding` | 对照原文核查总结里的价格、日期和版本号，防止模型编造 |
 
 ---
 
@@ -174,7 +217,7 @@ flowchart TD
 | **数据库与队列** | 本地/演示用 SQLite（免配置）；Docker 部署用 PostgreSQL 16 + Redis 7 |
 | **大模型与评测** | OpenAI 兼容接口（已测阿里云百炼 Qwen / DeepSeek）+ 本地规则兜底 + 原文事实核查 |
 | **前端页面** | 原生 HTML5 / CSS3 / JS（无构建步骤，打开即跑） |
-| **测试与部署** | GitHub Actions 自动测试、Pytest（33 项测试）、Docker Compose、BeautifulSoup4 |
+| **测试与部署** | GitHub Actions 自动测试、Pytest（37 项测试）、Docker Compose、BeautifulSoup4 |
 
 ---
 
@@ -209,8 +252,11 @@ docker compose up -d --build
 ### 运行测试与复现对比实验
 
 ```bash
-# 跑完 33 项单元和接口测试
+# 跑完 37 项单元和接口测试（含 MCP 与代码库扫描）
 PYTHONPATH=services/python-agent/src python -m pytest services/python-agent/tests -v
+
+# 体检当前代码库的模型下线与费用风险
+PYTHONPATH=services/python-agent/src python -m radar_agent.mcp.cli .
 
 # 跑 112 条标准样本评测（本地规则基线）
 PYTHONPATH=services/python-agent/src python -m radar_agent.l4.evaluator --tag l4-golden-v1
@@ -245,10 +291,12 @@ ai-ecosystem-radar/
 │   │   ├── l1_mirror/              # 本地规则过滤、表格对比与 SimHash 去重
 │   │   ├── l2/                     # 大小模型路由、72 小时合并重复消息与历史记录
 │   │   ├── l4/                     # 离线评测、原文数字核查、调参与对比脚本
+│   │   ├── mcp/                    # v0.2.0 MCP stdio 服务端、代码库模型扫描与 radar-audit CLI
 │   │   └── models/                 # 数据结构定义
-│   └── tests/                      # 33 项单元与接口测试
+│   └── tests/                      # 37 项单元、接口与 MCP 协议测试
 ├── app.py                          # 魔搭创空间启动入口
 ├── BENCHMARK.md                    # 4 组真实大模型对比报告
+├── CHANGELOG.md                    # 版本更新日志（v0.1.0 ~ v0.2.0）
 ├── docker-compose.yml              # Docker 一键编排
 ├── Dockerfile                      # 公开演示镜像
 ├── LICENSE                         # MIT 协议

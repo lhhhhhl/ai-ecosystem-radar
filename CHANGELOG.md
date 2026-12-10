@@ -1,5 +1,23 @@
 # 更新日志（Changelog）
 
+## [v0.4.0] - 2026-12-10
+
+### 新增功能
+- **混合检索（BM25 + 向量余弦 + RRF 融合）**：新增 `radar_agent.agent.hybrid_rag`，零新增依赖实现中英双语分词、Okapi BM25 词法检索 + 字符/概念子词 TF-IDF 余弦向量检索 + RRF 排名融合，支持同时返回每条引用的 BM25 与向量排名。
+- **有界多步 ReAct 自主调研 Agent（最多 5 步）**：新增 `radar_agent.agent.research_agent`，支持原生 Function Calling 多步工具调用（未填 API Key 或演示模式自动切本地多步规划器），按需自主串联 `hybrid_search_kb`、`compare_model_costs`、`check_deprecations`、`get_vendor_timeline`，最后强制执行 `verify_answer_grounding` 防编造核查（真实模型模式支持检出未溯源数字后自动 1 轮自我纠错）。
+- **全链路接入（前端 + API + MCP）**：
+  - Web 工作台「比价与问答 → 有据问答」升级为多步调研 Agent，页面直接展示 **Agent 推理与工具调用轨迹（Tool Trace）**、**原文事实核查通过徽章**与混合检索排名；
+  - 网关新增 `POST /api/v1/agent/research`（并向下兼容升级 `POST /api/v1/rag/ask`）；
+  - MCP Server 升级至 `0.4.0` 并新增第 7 个工具 `research_ai_decision`。
+- **检索与 Agent 离线基准评测**：新增 20 题多跳与同义词评测集 [eval/rag_eval_dataset.jsonl](eval/rag_eval_dataset.jsonl) 与 `radar-rag-eval` 脚本（输出 [eval/rag_eval_report.json](eval/rag_eval_report.json)）：
+  - **Hybrid RRF** 实现 `Hit@1 = 95.0%`（较单路 BM25 / Vector 的 `90.0%` 提升 `+5.0pp`）、`Recall@5 = 100.0%`、`MRR@5 = 0.9750`；
+  - **ReAct Agent** 实现 `Tool Recall = 100.0%`、原文事实核查 `100.0%`（`0` 例编造）。
+
+### 质量与测试
+- 新增 `tests/test_v04_hybrid_agent.py`，覆盖双路混合检索、4 步多跳 ReAct 轨迹与核查、网关接口、MCP 新工具及评测质量门禁，总自动化测试增至 **44 项**。
+
+---
+
 ## [v0.3.0] - 2026-12-10
 
 ### 新增功能

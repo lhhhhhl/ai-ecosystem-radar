@@ -1,0 +1,20 @@
+{"id": "rag-01", "question": "DeepSeek deepseek-chat 现在的输入输出单价是多少？", "expected_entities": ["deepseek-chat"], "expected_tools": ["hybrid_search_kb", "verify_answer_grounding"]}
+{"id": "rag-02", "question": "OpenAI 哪个旧模型计划在 2026-09-01 下线？应该迁移到什么模型？", "expected_entities": ["gpt-4-turbo"], "expected_tools": ["hybrid_search_kb", "check_deprecations", "verify_answer_grounding"]}
+{"id": "rag-03", "question": "vLLM v0.14.0 有什么破坏性变更？旧 V0 引擎还能用吗？", "expected_entities": ["vllm"], "expected_tools": ["hybrid_search_kb", "check_deprecations", "verify_answer_grounding"]}
+{"id": "rag-04", "question": "我们每月用 GPT-4o 输入 200M、输出 50M、缓存 30%，换谁最省钱？", "expected_entities": ["gpt-4o"], "expected_tools": ["hybrid_search_kb", "compare_model_costs", "verify_answer_grounding"]}
+{"id": "rag-05", "question": "我们每月用 GPT-4o 输入 200M、输出 50M、缓存 30%，换谁最省钱？另外近期有哪些模型下线风险？", "expected_entities": ["gpt-4o", "gpt-4-turbo"], "expected_tools": ["hybrid_search_kb", "compare_model_costs", "check_deprecations", "verify_answer_grounding"]}
+{"id": "rag-06", "question": "哪些模型支持 Prompt Caching 提示词缓存读取折扣？", "expected_entities": ["deepseek-chat", "gpt-4o", "claude-3.5-sonnet", "qwen-plus"], "expected_tools": ["hybrid_search_kb", "verify_answer_grounding"]}
+{"id": "rag-07", "question": "深度求索历史上有哪些调价记录和演进趋势？", "expected_entities": ["deepseek-chat"], "expected_tools": ["hybrid_search_kb", "get_vendor_timeline", "verify_answer_grounding"]}
+{"id": "rag-08", "question": "Anthropic Claude 3.5 Sonnet 和 Claude Sonnet 4 的定价和上下文长度是多少？", "expected_entities": ["claude-3.5-sonnet", "claude-sonnet-4"], "expected_tools": ["hybrid_search_kb", "verify_answer_grounding"]}
+{"id": "rag-09", "question": "Google Gemini 2.5 Pro 和 Gemini 2.5 Flash 的价格及上下文窗口对比", "expected_entities": ["gemini-2.5-pro", "gemini-2.5-flash"], "expected_tools": ["hybrid_search_kb", "compare_model_costs", "verify_answer_grounding"]}
+{"id": "rag-10", "question": "阿里云通义千问 Qwen-Plus 的单价和缓存价格是多少？", "expected_entities": ["qwen-plus"], "expected_tools": ["hybrid_search_kb", "verify_answer_grounding"]}
+{"id": "rag-11", "question": "DeepSeek R1 深度推理模型（deepseek-reasoner）多少钱一百万 Token？", "expected_entities": ["deepseek-reasoner"], "expected_tools": ["hybrid_search_kb", "verify_answer_grounding"]}
+{"id": "rag-12", "question": "Claude Code 最近发布了什么新功能？", "expected_entities": ["claude-code"], "expected_tools": ["hybrid_search_kb", "verify_answer_grounding"]}
+{"id": "rag-13", "question": "有哪些适合高并发、便宜的经济型轻量模型？", "expected_entities": ["gpt-4o-mini", "gemini-2.5-flash", "claude-3.5-haiku"], "expected_tools": ["hybrid_search_kb", "verify_answer_grounding"]}
+{"id": "rag-14", "question": "字节火山方舟豆包 Doubao-1.5-Pro 的上下文和单价是多少？", "expected_entities": ["doubao-1.5-pro"], "expected_tools": ["hybrid_search_kb", "verify_answer_grounding"]}
+{"id": "rag-15", "question": "GPT-4.1 支持多长的上下文？单价相比 GPT-4o 便宜多少？", "expected_entities": ["gpt-4.1", "gpt-4o"], "expected_tools": ["hybrid_search_kb", "compare_model_costs", "verify_answer_grounding"]}
+{"id": "rag-16", "question": "Anthropic 如果换用同档位更省钱的模型，按 300M/80M 算每月能省多少钱？", "expected_entities": ["claude-3.5-sonnet", "deepseek-chat", "qwen-plus"], "expected_tools": ["hybrid_search_kb", "compare_model_costs", "verify_answer_grounding"]}
+{"id": "rag-17", "question": "最近有没有模型停服或框架不兼容升级需要研发紧急处理？", "expected_entities": ["gpt-4-turbo", "vllm"], "expected_tools": ["hybrid_search_kb", "check_deprecations", "verify_answer_grounding"]}
+{"id": "rag-18", "question": "支持百万级 1000K 超长上下文窗口的模型有哪些？", "expected_entities": ["gpt-4.1", "gemini-2.5-pro", "gemini-2.5-flash"], "expected_tools": ["hybrid_search_kb", "verify_answer_grounding"]}
+{"id": "rag-19", "question": "请帮我查一下 OpenAI 历史演进和近期下线时间表", "expected_entities": ["gpt-4-turbo"], "expected_tools": ["hybrid_search_kb", "check_deprecations", "get_vendor_timeline", "verify_answer_grounding"]}
+{"id": "rag-20", "question": "Claude 3.5 Haiku 的缓存读取价格和输入输出价格是多少？", "expected_entities": ["claude-3.5-haiku"], "expected_tools": ["hybrid_search_kb", "verify_answer_grounding"]}

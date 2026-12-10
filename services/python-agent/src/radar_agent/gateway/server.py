@@ -301,11 +301,12 @@ def create_app(
             payload = await request.json()
             question = str(payload.get("question") or "").strip()
             top_k = max(1, min(int(payload.get("top_k", 6)), 12))
+            max_steps = max(2, min(int(payload.get("max_steps", 5)), 8))
         except (AttributeError, TypeError, ValueError):
             return _json_error(400, "问答参数无效。")
         if is_demo and len(question) > 500:
             return _json_error(400, "请输入不超过 500 字的问题。")
-        return JSONResponse(gw.ask_ecosystem_rag(question, top_k=top_k))
+        return JSONResponse(gw.ask_ecosystem_rag(question, top_k=top_k, max_steps=max_steps))
 
     async def post_feedback(request: Request) -> JSONResponse:
         event_id = request.path_params["id"]
@@ -662,6 +663,7 @@ def create_app(
         api_route("/api/v1/deprecations", get_deprecations, methods=["GET"], public_demo=True),
         api_route("/api/v1/trends", get_trends, methods=["GET"], public_demo=True),
         api_route("/api/v1/rag/ask", post_rag_ask, methods=["POST"], public_demo=True),
+        api_route("/api/v1/agent/research", post_rag_ask, methods=["POST"], public_demo=True),
         api_route("/api/v1/digest/send", send_digest, methods=["POST"]),
         api_route("/api/v1/feedback/export", export_feedback, methods=["GET"]),
         api_route("/api/v1/eval/latest", latest_eval, methods=["GET"], public_demo=True),

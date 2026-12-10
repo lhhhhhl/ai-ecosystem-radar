@@ -224,14 +224,15 @@
       <section id="intel-panel-rag" class="panel intel-subpanel hidden">
         <div class="section-head">
           <div>
-            <h2>生态知识库溯源问答</h2>
-            <p class="form-hint" data-local-only>基于雷达快照、事件、模型价目表与时间线作答。</p>
-            <p class="form-hint" data-demo-only>按问题检索内置样例，答案附有证据片段。</p>
+            <h2>多步调研 Agent 与有据问答</h2>
+            <p class="form-hint" data-local-only>基于 BM25 + 向量混合检索与多步工具调用（比价 / 下线检查 / 历史时间线 / 原文事实核查）作答。</p>
+            <p class="form-hint" data-demo-only>体验多步 ReAct 调研 Agent：自动拆步骤调工具、展示每步调用轨迹并核查原文依据。</p>
           </div>
         </div>
-        <div class="action-row" style="margin-bottom:10px;">
-          <button type="button" class="btn" onclick="fillRagPrompt('DeepSeek 和 OpenAI 的输入输出价格对比是多少？')">问：DeepSeek vs OpenAI 价格</button>
-          <button type="button" class="btn" onclick="fillRagPrompt('最近有哪些模型下线或破坏性变更？')">问：近期下线与破坏性变更</button>
+        <div class="action-row" style="margin-bottom:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="fillRagPrompt('我们每月用 GPT-4o 输入 200M、输出 50M、缓存 30%，换谁最省钱？近期有哪些下线风险？')">多步决策：GPT-4o 比价 + 下线风险</button>
+          <button type="button" class="btn" onclick="fillRagPrompt('DeepSeek 和 OpenAI 的输入输出价格对比及历史调价趋势是多少？')">问：DeepSeek vs OpenAI 价格与历史</button>
+          <button type="button" class="btn" onclick="fillRagPrompt('最近有哪些模型下线或框架破坏性变更？')">问：近期下线与破坏性变更</button>
           <button type="button" class="btn" onclick="fillRagPrompt('哪些模型支持 Prompt Caching 缓存折扣？')">问：Prompt Caching 缓存支持</button>
         </div>
         <form class="activity-form" onsubmit="event.preventDefault(); submitRagQuestion()">

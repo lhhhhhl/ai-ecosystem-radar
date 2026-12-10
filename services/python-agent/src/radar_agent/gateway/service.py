@@ -1206,20 +1206,22 @@ class RadarGatewayEngine:
             "deliveries": results,
         }
 
-    def ask_ecosystem_rag(self, question: str, top_k: int = 6) -> dict[str, Any]:
+    def ask_ecosystem_rag(self, question: str, top_k: int = 6, max_steps: int = 5) -> dict[str, Any]:
+        from radar_agent.agent.research_agent import RadarResearchAgent
+
         events = self.list_annotated_events(limit=120)
         catalog = self.store.list_model_catalog()
         timelines = self.store.list_timeline_points()
         snapshots = self.store.list_recent_snapshots(limit=40)
-        return answer_grounded_question(
-            question,
+        agent = RadarResearchAgent(
             events=events,
             catalog=catalog,
             timeline_points=timelines,
             snapshots=snapshots,
             llm_client=self.llm,
-            top_k=top_k,
+            max_steps=max_steps,
         )
+        return agent.run(question, top_k=top_k, use_live_llm=True)
 
     def check_grounding(self, payload: dict[str, Any]) -> dict[str, Any]:
         event_id = str(payload.get("event_id") or "").strip()

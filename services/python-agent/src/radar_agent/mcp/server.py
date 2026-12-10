@@ -21,7 +21,7 @@ from radar_agent.gateway.service import RadarGatewayEngine
 from radar_agent.mcp.repo_scanner import scan_repository_models
 
 SERVER_NAME = "ai-ecosystem-radar"
-SERVER_VERSION = "0.2.0"
+SERVER_VERSION = "0.4.0"
 SUPPORTED_PROTOCOL_VERSIONS = ("2025-03-26", "2024-11-05")
 
 
@@ -199,6 +199,34 @@ def _tool_definitions() -> list[dict[str, Any]]:
                 "required": ["generated_text", "evidence_text"],
             },
         },
+        {
+            "name": "research_ai_decision",
+            "description": (
+                "Run the bounded multi-step ReAct Research Agent (Hybrid BM25+Vector RRF + cost comparison + "
+                "deprecation check + timeline history + grounding verification) to answer complex model selection "
+                "or migration decision questions with a full tool call trace."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "question": {
+                        "type": "string",
+                        "description": "Multi-hop decision question (e.g. monthly cost alternative + deprecation risk).",
+                    },
+                    "top_k": {
+                        "type": "integer",
+                        "description": "Number of hybrid-retrieved citations to include (default 6).",
+                        "default": 6,
+                    },
+                    "max_steps": {
+                        "type": "integer",
+                        "description": "Maximum bounded ReAct tool steps (2-8, default 5).",
+                        "default": 5,
+                    },
+                },
+                "required": ["question"],
+            },
+        },
     ]
 
 
@@ -368,6 +396,18 @@ class RadarMCPServer:
             if not gen or not ev:
                 raise ValueError("Both generated_text and evidence_text are required")
             res = self.engine.check_grounding({"generated_text": gen, "evidence_text": ev})
+            return {
+                "content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False, indent=2)}],
+                "isError": False,
+            }
+
+        if name == "research_ai_decision":
+            question = str(args.get("question") or "").strip()
+            if not question:
+                raise ValueError("Missing required argument: question")
+            top_k = max(1, min(12, int(args.get("top_k", 6))))
+            max_steps = max(2, min(8, int(args.get("max_steps", 5))))
+            res = self.engine.ask_ecosystem_rag(question, top_k=top_k, max_steps=max_steps)
             return {
                 "content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False, indent=2)}],
                 "isError": False,

@@ -9,10 +9,10 @@
 
 [![Live Demo](https://img.shields.io/badge/在线体验-免登录直接试玩-226247?style=for-the-badge&logo=vercel&logoColor=d7f67c)](https://www.modelscope.cn/studios/huilinlv/ai-ecosystem-radar)
 [![CI](https://github.com/lhhhhhl/ai-ecosystem-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/lhhhhhl/ai-ecosystem-radar/actions/workflows/ci.yml)
-[![MCP Server](https://img.shields.io/badge/MCP%20Server-6%20Tools%20%7C%20Cursor%20%26%20Claude-1f6f54)](CHANGELOG.md)
+[![MCP Server](https://img.shields.io/badge/MCP%20Server-7%20Tools%20%7C%20Cursor%20%26%20Claude-1f6f54)](CHANGELOG.md)
 [![GitHub Action](https://img.shields.io/badge/GitHub%20Action-Fork%20%E5%8D%B3%E7%94%A8%20%7C%20CI%20%E5%B7%A1%E6%A3%80-24292F?logo=githubactions&logoColor=white)](action.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/自动化测试-40%20项通过-2EA44F?logo=pytest&logoColor=white)](services/python-agent/tests)
+[![Tests](https://img.shields.io/badge/自动化测试-44%20项通过-2EA44F?logo=pytest&logoColor=white)](services/python-agent/tests)
 [![Real-LLM Eval](https://img.shields.io/badge/真实模型评测-127%20样本%20%7C%200%20例编造-05998B)](BENCHMARK.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -49,7 +49,7 @@
 | **贵模型调用减少** | **`-64.55%`**（从 `189` 次降到 `67` 次，总花费 **`-14.59%`**） | 阿里云百炼 `qwen-flash` + `qwen4-max` 四组实测 ([BENCHMARK.md](BENCHMARK.md)) |
 | **本地规则拦掉的噪音** | **`81.0%`**（标准题集 **`88.5%`**），重要更新 **`0` 漏报** | 127 条样本实测，拦截阶段不花 Token ([eval/ablation_report.json](eval/ablation_report.json)) |
 | **识别准确度与防编造** | **F1 `98.57%`** · 召回 **`100%`** · 分级 **`100%`** · **`0` 例编造** | 价格、下线日期、版本号全部对照原文核查 |
-| **真实外网抓取与测试** | 覆盖 **`169`** 个信源 · **`40/40`** 项测试通过 · 揪出并修复 **`7`** 个空壳页面 | 连续 7 天实抓 53 个外网网站记录 ([docs/LIVE_BAD_CASES.md](docs/LIVE_BAD_CASES.md)) |
+| **真实外网抓取与测试** | 覆盖 **`169`** 个信源 · **`44/44`** 项测试通过 · 揪出并修复 **`7`** 个空壳页面 | 连续 7 天实抓 53 个外网网站记录 ([docs/LIVE_BAD_CASES.md](docs/LIVE_BAD_CASES.md)) |
 
 ---
 
@@ -109,11 +109,12 @@ radar-audit . --fail-on-critical
 }
 ```
 
-### 内置 6 个 MCP 工具
+### 内置 7 个 MCP 工具
 
 | 工具名 | 能直接帮 Coding Agent 做什么 |
 |---|---|
 | `scan_repo_models` | 扫指定代码库里的模型名（含日期快照别名）和 SDK 依赖，标出 `文件:行号` 下线风险与省钱替代 |
+| `research_ai_decision` | 运行多步 ReAct 调研 Agent（混合检索 + 比价 + 下线检查 + 历史时间线 + 防编造核查），输出完整决策与调用轨迹 |
 | `check_model_deprecations` | 查即将下线的模型、剩余天数、红黄绿风险灯与迁移建议 |
 | `compare_model_pricing` | 按月输入/输出 Token 和缓存命中率，横向比价算清换模型每月省多少钱 |
 | `get_recent_ecosystem_events` | 按紧急级别、分类或关键词检索最新调价、下线和破坏性更新 |
@@ -235,6 +236,17 @@ flowchart TD
 
 > 每组详细的耗时、Token 数、以及具体错分了哪两条样本，见 **[BENCHMARK.md](BENCHMARK.md)** 和原始结果 **[eval/ablation_report.json](eval/ablation_report.json)**。
 
+### 混合检索与多步 ReAct Agent 评测（v0.4.0 新增，20 题对照）
+
+针对复杂选型与同义词查询（[eval/rag_eval_dataset.jsonl](eval/rag_eval_dataset.jsonl)），对比单路 BM25、单路向量检索与 **BM25 + 向量 RRF 混合检索**，并验证多步 ReAct Agent 的工具调用与防编造核查（结果见 [eval/rag_eval_report.json](eval/rag_eval_report.json)）：
+
+| 检索方式 / 模块 | Hit@1（首条即中） | Recall@5 | MRR@5 | 说明 |
+|---|---:|---:|---:|---|
+| 仅 BM25 词法检索 | `90.0%` | `100.0%` | `0.9500` | 精确模型名与版本号很准，但中英文同义表述略弱 |
+| 仅向量余弦检索 | `90.0%` | `100.0%` | `0.9375` | 语义泛化好，但精确型号排序略逊 |
+| **Hybrid RRF（BM25 + 向量融合）** | **`95.0%` (`+5.0pp`)** | **`100.0%`** | **`0.9750`** | 兼顾精确型号命中与中文同义问法 |
+| **多步 ReAct 调研 Agent** | 工具召回 **`100.0%`** | 平均 **`2.60` 步** | 原文核查 **`100.0%`** | 强制末步核对价格/日期/版本号，**`0` 例编造**，前端展示完整 Tool Trace |
+
 ---
 
 ## 🛠️ 抓外网踩过的真坑
@@ -257,7 +269,7 @@ flowchart TD
 | **数据库与队列** | 本地/演示用 SQLite（免配置）；Docker 部署用 PostgreSQL 16 + Redis 7 |
 | **大模型与评测** | OpenAI 兼容接口（已测阿里云百炼 Qwen / DeepSeek）+ 本地规则兜底 + 原文事实核查 |
 | **前端页面** | 原生 HTML5 / CSS3 / JS（无构建步骤，打开即跑） |
-| **测试与部署** | GitHub Actions 自动测试与 Composite Action、Pytest（40 项测试）、Docker Compose、BeautifulSoup4 |
+| **测试与部署** | GitHub Actions 自动测试与 Composite Action、Pytest（44 项测试）、Docker Compose、BeautifulSoup4 |
 
 ---
 
@@ -292,8 +304,11 @@ docker compose up -d --build
 ### 运行测试与复现对比实验
 
 ```bash
-# 跑完 40 项单元和接口测试（含 MCP、代码库扫描与定时简报）
+# 跑完 44 项单元和接口测试（含 MCP、代码库扫描、定时简报与多步 Agent）
 PYTHONPATH=services/python-agent/src python -m pytest services/python-agent/tests -v
+
+# 跑 20 题混合检索（BM25 vs 向量 vs RRF）与 ReAct Agent 评测
+PYTHONPATH=services/python-agent/src python -m radar_agent.l4.rag_eval
 
 # 离线试跑一次零服务器定时简报（输出 Markdown + 单文件 HTML 到 dist/digest/）
 PYTHONPATH=services/python-agent/src python -m radar_agent.automation.digest_runner --offline --out-dir dist/digest
@@ -330,21 +345,24 @@ ai-ecosystem-radar/
 ├── eval/
 │   ├── golden_dataset.jsonl        # 112 条标准标注测试样本
 │   ├── real_world_hard_cases.jsonl # 15 条真实外网困难样本
-│   └── ablation_report.json        # 4 组对比实测原始数据
+│   ├── ablation_report.json        # 4 组对比实测原始数据
+│   ├── rag_eval_dataset.jsonl      # v0.4.0 20 题混合检索与多步 Agent 评测集
+│   └── rag_eval_report.json        # v0.4.0 混合检索与 Agent 评测实测结果
 ├── infra/postgres/init.sql         # PostgreSQL 建表脚本
 ├── services/python-agent/
 │   ├── src/radar_agent/
+│   │   ├── agent/                  # v0.4.0 BM25+向量 RRF 混合检索与多步 ReAct 调研 Agent
 │   │   ├── automation/             # v0.3.0 零服务器定时简报与单文件 HTML 日报生成
 │   │   ├── gateway/                # 网页抓取、费用试算、推送通知、API 网关与前端页面
 │   │   ├── l1_mirror/              # 本地规则过滤、表格对比与 SimHash 去重
 │   │   ├── l2/                     # 大小模型路由、72 小时合并重复消息与历史记录
-│   │   ├── l4/                     # 离线评测、原文数字核查、调参与对比脚本
-│   │   ├── mcp/                    # v0.2.0 MCP stdio 服务端、代码库模型扫描与 radar-audit CLI
+│   │   ├── l4/                     # 离线评测、原文数字核查、RAG 评测与对比脚本
+│   │   ├── mcp/                    # v0.2.0 MCP stdio 服务端（7 工具）、代码库扫描与 CLI
 │   │   └── models/                 # 数据结构定义
-│   └── tests/                      # 40 项单元、接口、MCP 与自动化测试
+│   └── tests/                      # 44 项单元、接口、MCP、自动化与 Agent 测试
 ├── app.py                          # 魔搭创空间启动入口
 ├── BENCHMARK.md                    # 4 组真实大模型对比报告
-├── CHANGELOG.md                    # 版本更新日志（v0.1.0 ~ v0.3.0）
+├── CHANGELOG.md                    # 版本更新日志（v0.1.0 ~ v0.4.0）
 ├── docker-compose.yml              # Docker 一键编排
 ├── Dockerfile                      # 公开演示镜像
 ├── LICENSE                         # MIT 协议

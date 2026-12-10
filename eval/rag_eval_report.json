@@ -1,0 +1,360 @@
+{
+  "generated_at": "2026-12-10T13:04:24.252705+00:00",
+  "dataset_size": 20,
+  "corpus_size": 54,
+  "top_k": 5,
+  "retrieval_comparison": {
+    "bm25": {
+      "hit_at_1": 0.9,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 0.95,
+      "top_k": 5
+    },
+    "vector": {
+      "hit_at_1": 0.9,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 0.9375,
+      "top_k": 5
+    },
+    "hybrid_rrf": {
+      "hit_at_1": 0.95,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 0.975,
+      "top_k": 5
+    }
+  },
+  "agent_metrics": {
+    "avg_tool_recall": 1.0,
+    "avg_steps": 2.6,
+    "grounding_pass_rate": 1.0,
+    "hallucination_count": 0,
+    "p50_latency_ms": 0.77,
+    "p95_latency_ms": 1.11
+  },
+  "cases": [
+    {
+      "id": "rag-01",
+      "steps_used": 2,
+      "tools_used": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.91
+    },
+    {
+      "id": "rag-02",
+      "steps_used": 3,
+      "tools_used": [
+        "check_deprecations",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "check_deprecations",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.84
+    },
+    {
+      "id": "rag-03",
+      "steps_used": 3,
+      "tools_used": [
+        "check_deprecations",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "check_deprecations",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.66
+    },
+    {
+      "id": "rag-04",
+      "steps_used": 3,
+      "tools_used": [
+        "compare_model_costs",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "compare_model_costs",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.87
+    },
+    {
+      "id": "rag-05",
+      "steps_used": 4,
+      "tools_used": [
+        "check_deprecations",
+        "compare_model_costs",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "check_deprecations",
+        "compare_model_costs",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 1.11
+    },
+    {
+      "id": "rag-06",
+      "steps_used": 2,
+      "tools_used": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.66
+    },
+    {
+      "id": "rag-07",
+      "steps_used": 3,
+      "tools_used": [
+        "get_vendor_timeline",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "get_vendor_timeline",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.78
+    },
+    {
+      "id": "rag-08",
+      "steps_used": 2,
+      "tools_used": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.61
+    },
+    {
+      "id": "rag-09",
+      "steps_used": 3,
+      "tools_used": [
+        "compare_model_costs",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "compare_model_costs",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.91
+    },
+    {
+      "id": "rag-10",
+      "steps_used": 2,
+      "tools_used": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.71
+    },
+    {
+      "id": "rag-11",
+      "steps_used": 2,
+      "tools_used": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.61
+    },
+    {
+      "id": "rag-12",
+      "steps_used": 2,
+      "tools_used": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.44
+    },
+    {
+      "id": "rag-13",
+      "steps_used": 2,
+      "tools_used": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.62
+    },
+    {
+      "id": "rag-14",
+      "steps_used": 2,
+      "tools_used": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "rag-15",
+      "steps_used": 3,
+      "tools_used": [
+        "compare_model_costs",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "compare_model_costs",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.79
+    },
+    {
+      "id": "rag-16",
+      "steps_used": 3,
+      "tools_used": [
+        "compare_model_costs",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "compare_model_costs",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.82
+    },
+    {
+      "id": "rag-17",
+      "steps_used": 3,
+      "tools_used": [
+        "check_deprecations",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "check_deprecations",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.85
+    },
+    {
+      "id": "rag-18",
+      "steps_used": 2,
+      "tools_used": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.62
+    },
+    {
+      "id": "rag-19",
+      "steps_used": 4,
+      "tools_used": [
+        "check_deprecations",
+        "get_vendor_timeline",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "check_deprecations",
+        "get_vendor_timeline",
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.87
+    },
+    {
+      "id": "rag-20",
+      "steps_used": 2,
+      "tools_used": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "expected_tools": [
+        "hybrid_search_kb",
+        "verify_answer_grounding"
+      ],
+      "tool_recall": 1.0,
+      "grounded": true,
+      "latency_ms": 0.75
+    }
+  ]
+}

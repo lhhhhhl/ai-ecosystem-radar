@@ -169,19 +169,48 @@ async function submitRagQuestion() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, top_k: 6 }),
     });
-    const modeNote = res.mode?.startsWith("live_llm") ? `AI 溯源综合 (${res.mode})` : "本地精准证据抽取（配置 LLM Key 后自动升级为智能综合）";
+    const isLive = String(res.mode || "").includes("live_llm");
+    const modeNote = isLive
+      ? `ReAct Agent 真实模型推理 (${res.mode})`
+      : `多步 ReAct Agent（混合检索 BM25 + 向量 RRF · ${res.steps_used || 0} 步）`;
+    const grounded = res.grounding ? res.grounding.grounded !== false : true;
+    const groundBadge = grounded
+      ? '<span class="badge badge-ok">✓ 原文事实核查通过 · 0 例编造</span>'
+      : `<span class="badge badge-P0">⚠ 检出 ${(res.grounding?.ungrounded_claims || []).length} 处待核对声明</span>`;
+    const traceSteps = res.tool_trace || [];
+    const traceHtml = traceSteps.length
+      ? `<details open style="margin-bottom:12px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--panel-2);">
+          <summary style="cursor:pointer;font-weight:700;font-size:13px;">Agent 推理与工具调用轨迹（共 ${traceSteps.length} 步）</summary>
+          <ol style="margin:8px 0 0;padding-left:18px;display:grid;gap:8px;font-size:12.5px;">
+            ${traceSteps.map(s => `
+              <li>
+                <div><strong>Step ${s.step} · <code>${esc(s.tool)}</code></strong> <span class="muted">(${s.duration_ms ?? 0} ms)</span></div>
+                <div class="muted">思考：${esc(s.thought || "")}</div>
+                <div>观察：${esc(s.observation_summary || "")}</div>
+              </li>
+            `).join("")}
+          </ol>
+        </details>`
+      : "";
     out.innerHTML = `
-      <div class="muted" style="font-size:12px;margin-bottom:8px;">检索模式：${esc(modeNote)}</div>
+      <div class="action-row" style="margin-bottom:10px;justify-content:space-between;flex-wrap:wrap;">
+        <span class="muted" style="font-size:12px;">推理模式：${esc(modeNote)}</span>
+        ${groundBadge}
+      </div>
+      ${traceHtml}
       <div style="white-space:pre-wrap;line-height:1.7;">${esc(res.answer || "")}</div>
     `;
     cites.innerHTML = (res.citations || []).map(c => {
       const link = c.source_url && safeUrl(c.source_url)
         ? `<a href="${esc(safeUrl(c.source_url))}" target="_blank" rel="noopener">查看原文</a>`
         : (c.event_id ? `<button type="button" class="profile-text-btn" onclick="jumpToEventDetail('${esc(c.event_id)}')">跳转事件</button>` : "");
+      const rankMeta = (c.bm25_rank || c.vector_rank)
+        ? `<span class="muted" style="font-size:11.5px;">BM25 #${c.bm25_rank || "—"} · 向量 #${c.vector_rank || "—"}</span>`
+        : "";
       return `
         <li class="activity-item">
           <div class="activity-meta">
-            <span><strong>[${c.index}] ${esc(c.title)}</strong> · ${esc(c.source_name)}</span>
+            <span><strong>[${c.index}] ${esc(c.title)}</strong> · ${esc(c.source_name)} ${rankMeta}</span>
             <span>${esc(c.date || "")} ${link}</span>
           </div>
           <div class="muted">${esc(c.excerpt || "")}</div>

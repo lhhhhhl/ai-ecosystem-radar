@@ -45,3 +45,6 @@ jobs:
 
       - name: Zero-server digest runner smoke check
         run: python -m radar_agent.automation.digest_runner --offline --db /tmp/ci_digest.db --out-dir /tmp/ci_digest
+
+      - name: Hybrid RAG & ReAct Agent benchmark
+        run: python -m radar_agent.l4.rag_eval --out-json /tmp/ci_rag_eval.json

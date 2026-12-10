@@ -112,7 +112,7 @@ def test_mcp_server_protocol_tools_resources_and_prompts(tmp_path: Path) -> None
         assert server.handle_message({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
         assert server.handle_message({"jsonrpc": "2.0", "id": 2, "method": "ping"})["result"] == {}
 
-        # 2. List all 6 tools
+        # 2. List all 7 tools
         tools_res = server.handle_message({"jsonrpc": "2.0", "id": 3, "method": "tools/list"})
         tool_names = {t["name"] for t in tools_res["result"]["tools"]}
         assert tool_names == {
@@ -122,6 +122,7 @@ def test_mcp_server_protocol_tools_resources_and_prompts(tmp_path: Path) -> None
             "get_recent_ecosystem_events",
             "ask_radar_kb",
             "verify_fact_grounding",
+            "research_ai_decision",
         }
 
         # 3. Call each tool
@@ -261,7 +262,7 @@ def test_mcp_stdio_subprocess_roundtrip(tmp_path: Path) -> None:
     r1 = json.loads(lines[0])
     r2 = json.loads(lines[1])
     assert r1["id"] == 1 and r1["result"]["serverInfo"]["name"] == "ai-ecosystem-radar"
-    assert r2["id"] == 2 and len(r2["result"]["tools"]) == 6
+    assert r2["id"] == 2 and len(r2["result"]["tools"]) == 7
 
 
 def test_audit_cli_and_gateway_endpoint(tmp_path: Path, capsys) -> None:

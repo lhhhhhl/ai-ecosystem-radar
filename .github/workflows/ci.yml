@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests & L4 Eval (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    env:
+      PYTHONPATH: services/python-agent/src
+      LLM_API_KEY: ""
+      RADAR_SCHEDULER_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: services/python-agent/pyproject.toml
+
+      - name: Install
+        run: python -m pip install -e "./services/python-agent[dev]"
+
+      - name: Unit & integration tests
+        run: python -m pytest services/python-agent/tests -v
+
+      - name: L4 golden-set evaluation (offline heuristic baseline)
+        run: python -m radar_agent.l4.evaluator --tag ci-golden
+
+      - name: Ablation suite (dry-run)
+        run: python -m radar_agent.l4.ablation --dry-run --out-json /tmp/ablation.json --out-md /tmp/ablation.md

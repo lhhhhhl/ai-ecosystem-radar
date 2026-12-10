@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-label="4 组方案真实模型对比实测图表">
+  <defs>
+    <linearGradient id="abBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f1b17"/>
+      <stop offset="100%" stop-color="#14241e"/>
+    </linearGradient>
+    <linearGradient id="limeBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#d7f67c"/>
+    </linearGradient>
+    <linearGradient id="tealBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1f6f54"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="baseBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <clipPath id="abClip">
+      <rect x="0" y="0" width="1200" height="500" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#abClip)">
+    <rect x="0" y="0" width="1200" height="500" fill="url(#abBg)"/>
+
+    <!-- Header -->
+    <g transform="translate(40, 34)">
+      <text x="0" y="24" fill="#f7f9f2" font-size="22" font-weight="800" font-family="'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif">4 组方案对比实测：规则过滤 + 大小模型分工省了多少？</text>
+      <text x="0" y="48" fill="#8fb0a0" font-size="13" font-family="'Microsoft YaHei', 'PingFang SC', 'Cascadia Mono', sans-serif">阿里云百炼实测（qwen-flash + qwen4-max）· 127 条样本（112 条标准题 + 15 条线上真实难题）</text>
+
+      <rect x="890" y="2" width="230" height="36" rx="10" fill="#1c362c" stroke="#d7f67c" stroke-opacity="0.6" stroke-width="1.2"/>
+      <text x="1005" y="25" text-anchor="middle" fill="#d7f67c" font-size="13.5" font-weight="700" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">★ 贵模型调用省了 64.55%</text>
+    </g>
+
+    <line x1="40" y1="100" x2="1160" y2="100" stroke="#254437" stroke-width="1"/>
+
+    <!-- LEFT PANEL -->
+    <g transform="translate(40, 120)">
+      <rect x="0" y="0" width="690" height="328" rx="12" fill="#12211b" stroke="#244236" stroke-width="1"/>
+      <text x="24" y="32" fill="#e6f2eb" font-size="15.5" font-weight="700" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">各方案「调用贵模型次数」与真实花费对比</text>
+      <text x="24" y="52" fill="#7c9f8e" font-size="12" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">柱子越短 = 调贵模型 (qwen4-max) 越少、越省钱、越不容易触发接口限流</text>
+
+      <!-- Arm 2: Baseline -->
+      <g transform="translate(24, 78)">
+        <text x="0" y="14" fill="#cbd5e1" font-size="13" font-weight="600" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">② 对照组：不过滤，全部直接丢给贵模型</text>
+        <text x="642" y="14" text-anchor="end" fill="#94a3b8" font-size="12.5" font-family="'Cascadia Mono', Consolas, monospace">$0.1337 · 150.2K tok · F1 99.27%</text>
+        <rect x="0" y="24" width="520" height="24" rx="6" fill="#1b2d26"/>
+        <rect x="0" y="24" width="520" height="24" rx="6" fill="url(#baseBar)"/>
+        <text x="532" y="41" fill="#e2e8f0" font-size="13.5" font-weight="700" font-family="'Cascadia Mono', 'Microsoft YaHei', sans-serif">189 次 (基准)</text>
+      </g>
+
+      <!-- Arm 3: +Rule Filter -->
+      <g transform="translate(24, 142)">
+        <text x="0" y="14" fill="#d7efe4" font-size="13" font-weight="600" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">③ 先加规则过滤 + 剩下的丢给贵模型</text>
+        <text x="642" y="14" text-anchor="end" fill="#6ee7b7" font-size="12.5" font-family="'Cascadia Mono', Consolas, monospace">$0.1284 (-4.0%) · 133.7K tok (-11.0%)</text>
+        <rect x="0" y="24" width="520" height="24" rx="6" fill="#1b2d26"/>
+        <rect x="0" y="24" width="388" height="24" rx="6" fill="url(#tealBar)"/>
+        <text x="400" y="41" fill="#6ee7b7" font-size="13.5" font-weight="700" font-family="'Cascadia Mono', 'Microsoft YaHei', sans-serif">141 次 (-25.4%)</text>
+      </g>
+
+      <!-- Arm 4: Full Architecture -->
+      <g transform="translate(24, 206)">
+        <rect x="-10" y="-8" width="662" height="64" rx="9" fill="#193328" stroke="#d7f67c" stroke-opacity="0.45" stroke-width="1"/>
+        <text x="0" y="14" fill="#d7f67c" font-size="13.5" font-weight="700" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">④ 完整方案：先规则过滤 + 小模型初筛 + 贵模型细读 ★</text>
+        <text x="642" y="14" text-anchor="end" fill="#d7f67c" font-size="12.5" font-weight="700" font-family="'Cascadia Mono', 'Microsoft YaHei', sans-serif">$0.1142 (-14.6%) · 每条有效更新 $0.0017</text>
+        <rect x="0" y="24" width="520" height="24" rx="6" fill="#12241d"/>
+        <rect x="0" y="24" width="184" height="24" rx="6" fill="url(#limeBar)"/>
+        <text x="196" y="41" fill="#d7f67c" font-size="13.5" font-weight="800" font-family="'Cascadia Mono', 'Microsoft YaHei', sans-serif">67 次 (-64.55%)  + 80 次小模型初筛</text>
+      </g>
+
+      <!-- Arm 1: Rule Fallback -->
+      <g transform="translate(24, 276)">
+        <text x="0" y="14" fill="#a8c3b5" font-size="13" font-weight="600" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">① 无模型兜底：只跑本地规则（没填 Key 或断网时自动切换）</text>
+        <text x="642" y="14" text-anchor="end" fill="#8fb0a0" font-size="12.5" font-family="'Cascadia Mono', Consolas, monospace">$0.0000 · 0.7ms · F1 100.0%</text>
+        <rect x="0" y="24" width="520" height="16" rx="5" fill="#1b2d26"/>
+        <rect x="0" y="24" width="10" height="16" rx="5" fill="#34d399"/>
+        <text x="20" y="36" fill="#9eb4a8" font-size="12" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">0 次模型调用 · 不花钱也能正常运行</text>
+      </g>
+    </g>
+
+    <!-- RIGHT PANEL -->
+    <g transform="translate(752, 120)">
+      <rect x="0" y="0" width="408" height="328" rx="12" fill="#12211b" stroke="#244236" stroke-width="1"/>
+      <text x="24" y="32" fill="#e6f2eb" font-size="15.5" font-weight="700" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">完整方案 ④ 的准确度与防编造表现</text>
+      <text x="24" y="52" fill="#7c9f8e" font-size="12" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">省钱的同时，做到不漏报、不乱标级别、不瞎编数字</text>
+
+      <!-- Metric 1 -->
+      <g transform="translate(24, 76)">
+        <text x="0" y="14" fill="#c7d8cf" font-size="13" font-weight="600" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">重要更新召回率（有没有漏报）</text>
+        <text x="360" y="14" text-anchor="end" fill="#d7f67c" font-size="15" font-weight="800" font-family="'Cascadia Mono', Consolas, monospace">100.0%</text>
+        <rect x="0" y="23" width="360" height="10" rx="5" fill="#1b2f27"/>
+        <rect x="0" y="23" width="360" height="10" rx="5" fill="url(#limeBar)"/>
+        <text x="0" y="47" fill="#7c9f8e" font-size="11.5" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">69 条真实更新一条没漏（对照组漏了 1 条）</text>
+      </g>
+
+      <!-- Metric 2 -->
+      <g transform="translate(24, 138)">
+        <text x="0" y="14" fill="#c7d8cf" font-size="13" font-weight="600" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">紧急程度分级准确度（紧急 / 重要 / 一般）</text>
+        <text x="360" y="14" text-anchor="end" fill="#34d399" font-size="15" font-weight="800" font-family="'Cascadia Mono', Consolas, monospace">100.0%</text>
+        <rect x="0" y="23" width="360" height="10" rx="5" fill="#1b2f27"/>
+        <rect x="0" y="23" width="360" height="10" rx="5" fill="url(#tealBar)"/>
+        <text x="0" y="47" fill="#7c9f8e" font-size="11.5" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">P0 (29/29) · P1 (27/27) · P2 (13/13) 全部分对</text>
+      </g>
+
+      <!-- Metric 3 -->
+      <g transform="translate(24, 200)">
+        <text x="0" y="14" fill="#c7d8cf" font-size="13" font-weight="600" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">原文数字与日期核对通过率</text>
+        <text x="360" y="14" text-anchor="end" fill="#f7f9f2" font-size="15" font-weight="800" font-family="'Cascadia Mono', Consolas, monospace">100.0%</text>
+        <rect x="0" y="23" width="360" height="10" rx="5" fill="#1b2f27"/>
+        <rect x="0" y="23" width="360" height="10" rx="5" fill="#34d399"/>
+        <text x="0" y="47" fill="#7c9f8e" font-size="11.5" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">价格、截止日期、版本号 0 例编造，均可对照原文</text>
+      </g>
+
+      <!-- Metric 4 -->
+      <g transform="translate(24, 262)">
+        <text x="0" y="14" fill="#c7d8cf" font-size="13" font-weight="600" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">本地规则直接挡掉的噪音（0 Token）</text>
+        <text x="360" y="14" text-anchor="end" fill="#d7f67c" font-size="15" font-weight="800" font-family="'Cascadia Mono', Consolas, monospace">81.0%</text>
+        <rect x="0" y="23" width="360" height="10" rx="5" fill="#1b2f27"/>
+        <rect x="0" y="23" width="292" height="10" rx="5" fill="url(#limeBar)"/>
+        <text x="0" y="47" fill="#7c9f8e" font-size="11.5" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">58 条噪音拦掉 47 条（112 条标准题中达 88.5%）</text>
+      </g>
+    </g>
+
+    <!-- Footer -->
+    <text x="40" y="476" fill="#6d9280" font-size="12" font-family="'Cascadia Mono', 'Microsoft YaHei', sans-serif">复现命令: python -m radar_agent.l4.ablation  ·  完整记录见 BENCHMARK.md 和 docs/LIVE_BAD_CASES.md</text>
+
+    <rect x="0.75" y="0.75" width="1198.5" height="498.5" rx="15.5" fill="none" stroke="#28483b" stroke-width="1.5"/>
+  </g>
+</svg>

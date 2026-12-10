@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="AI Ecosystem Radar - 自动追踪大模型调价、API 下线与工具更新">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1814"/>
+      <stop offset="55%" stop-color="#142620"/>
+      <stop offset="100%" stop-color="#0e1c17"/>
+    </linearGradient>
+    <radialGradient id="radarGlow" cx="78%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#226247" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#1a4634" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0d1814" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d7f67c" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#226247" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#182c25" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#11201b" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="accentLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d7f67c"/>
+      <stop offset="50%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#226247" stop-opacity="0.15"/>
+    </linearGradient>
+    <clipPath id="frameClip">
+      <rect x="0" y="0" width="1280" height="380" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frameClip)">
+    <rect x="0" y="0" width="1280" height="380" fill="url(#bgGrad)"/>
+    <rect x="0" y="0" width="1280" height="380" fill="url(#radarGlow)"/>
+
+    <!-- Subtle Grid -->
+    <g stroke="#244236" stroke-opacity="0.26" stroke-width="1">
+      <line x1="0" y1="76" x2="1280" y2="76"/>
+      <line x1="0" y1="152" x2="1280" y2="152"/>
+      <line x1="0" y1="228" x2="1280" y2="228"/>
+      <line x1="0" y1="304" x2="1280" y2="304"/>
+      <line x1="160" y1="0" x2="160" y2="380"/>
+      <line x1="320" y1="0" x2="320" y2="380"/>
+      <line x1="480" y1="0" x2="480" y2="380"/>
+      <line x1="640" y1="0" x2="640" y2="380"/>
+      <line x1="800" y1="0" x2="800" y2="380"/>
+      <line x1="960" y1="0" x2="960" y2="380"/>
+      <line x1="1120" y1="0" x2="1120" y2="380"/>
+    </g>
+
+    <!-- Radar Rings -->
+    <g transform="translate(1015, 190)">
+      <circle r="245" fill="none" stroke="#2c5945" stroke-opacity="0.32" stroke-width="1"/>
+      <circle r="185" fill="none" stroke="#2c5945" stroke-opacity="0.38" stroke-width="1" stroke-dasharray="4 6"/>
+      <circle r="125" fill="none" stroke="#347256" stroke-opacity="0.45" stroke-width="1"/>
+      <path d="M 0 0 L 170 -170 A 240 240 0 0 1 240 15 Z" fill="url(#sweepGrad)"/>
+      <circle cx="145" cy="-100" r="4" fill="#d7f67c" fill-opacity="0.85"/>
+      <circle cx="145" cy="-100" r="10" fill="none" stroke="#d7f67c" stroke-opacity="0.35" stroke-width="1.2"/>
+    </g>
+
+    <rect x="0" y="0" width="1280" height="4" fill="url(#accentLine)"/>
+
+    <!-- LEFT COLUMN -->
+    <!-- Eyebrow Pill -->
+    <g transform="translate(56, 44)">
+      <rect x="0" y="0" width="322" height="30" rx="15" fill="#183027" stroke="#2e5c48" stroke-width="1"/>
+      <circle cx="18" cy="15" r="4.5" fill="#d7f67c"/>
+      <text x="32" y="19.5" fill="#cfe2d8" font-size="13" font-weight="600" font-family="'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif">开源工具 · 模型调价与接口变更监控</text>
+    </g>
+
+    <!-- Brand Icon + Title -->
+    <g transform="translate(56, 102)">
+      <circle cx="24" cy="24" r="22" fill="#13251f" stroke="#d7f67c" stroke-width="1.8"/>
+      <circle cx="24" cy="24" r="13" fill="none" stroke="#34d399" stroke-opacity="0.65" stroke-width="1.2"/>
+      <path d="M 24 24 L 40 9 A 22 22 0 0 1 45 26 Z" fill="#d7f67c" fill-opacity="0.35"/>
+      <line x1="24" y1="24" x2="39" y2="10" stroke="#d7f67c" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="3.5" fill="#d7f67c"/>
+
+      <text x="64" y="38" fill="#f7f9f2" font-size="46" font-weight="800" letter-spacing="-0.8" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif">AI Ecosystem Radar</text>
+    </g>
+
+    <!-- Plain Chinese Subtitle -->
+    <text x="56" y="188" fill="#d7f67c" font-size="22" font-weight="700" font-family="'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif">自动追踪大模型调价、API 下线与开源框架更新</text>
+
+    <!-- Plain 2-Line Description -->
+    <text x="56" y="226" fill="#c7d8cf" font-size="15.5" font-family="'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif">盯住 169 个官网和仓库：先用规则挡掉无关改动，再由大小模型分工解读，</text>
+    <text x="56" y="252" fill="#c7d8cf" font-size="15.5" font-family="'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif">保留修改前后原文、算清每月费用增减，并直接给出研发、产品和运营要做的事。</text>
+
+    <!-- Bottom 4 Plain Step Pills -->
+    <g transform="translate(56, 294)" font-family="'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif" font-size="12.5" font-weight="600">
+      <rect x="0" y="0" width="166" height="34" rx="8" fill="#172c24" stroke="#2c5543" stroke-width="1"/>
+      <text x="83" y="21.5" text-anchor="middle" fill="#e6f2eb">1. 抓 169 个官网/仓库</text>
+
+      <text x="179" y="21" text-anchor="middle" fill="#6d9280" font-size="14">→</text>
+
+      <rect x="192" y="0" width="154" height="34" rx="8" fill="#172c24" stroke="#2c5543" stroke-width="1"/>
+      <text x="269" y="21.5" text-anchor="middle" fill="#e6f2eb">2. 规则先滤 81% 噪音</text>
+
+      <text x="359" y="21" text-anchor="middle" fill="#6d9280" font-size="14">→</text>
+
+      <rect x="372" y="0" width="160" height="34" rx="8" fill="#172c24" stroke="#2c5543" stroke-width="1"/>
+      <text x="452" y="21.5" text-anchor="middle" fill="#e6f2eb">3. 大小模型分工解读</text>
+
+      <text x="545" y="21" text-anchor="middle" fill="#6d9280" font-size="14">→</text>
+
+      <rect x="558" y="0" width="158" height="34" rx="8" fill="#1d382d" stroke="#d7f67c" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="637" y="21.5" text-anchor="middle" fill="#d7f67c">4. 算账 + 原文核对</text>
+    </g>
+
+    <!-- RIGHT METRICS CARD -->
+    <g transform="translate(824, 44)">
+      <rect x="0" y="0" width="402" height="292" rx="14" fill="url(#cardGrad)" stroke="#2c5343" stroke-width="1.2"/>
+      <rect x="0" y="0" width="402" height="40" rx="14" fill="#1d342b"/>
+      <rect x="0" y="26" width="402" height="14" fill="#1d342b"/>
+      <line x1="0" y1="40" x2="402" y2="40" stroke="#2a4c3e" stroke-width="1"/>
+      <circle cx="20" cy="20" r="4.5" fill="#d7f67c"/>
+      <text x="34" y="24.5" fill="#e4f0ea" font-size="13" font-weight="700" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">真实模型实测结果 · 127 条样本</text>
+      <rect x="322" y="10" width="66" height="20" rx="10" fill="#226247"/>
+      <text x="355" y="24" text-anchor="middle" fill="#d7f67c" font-size="11" font-weight="700" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">可复现</text>
+
+      <!-- KPI 1 -->
+      <g transform="translate(18, 56)">
+        <rect x="0" y="0" width="176" height="96" rx="10" fill="#12221c" stroke="#244437" stroke-width="1"/>
+        <text x="14" y="24" fill="#8fb0a0" font-size="12" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">贵模型调用减少</text>
+        <text x="14" y="61" fill="#d7f67c" font-size="30" font-weight="800" font-family="'Cascadia Mono', Consolas, monospace">-64.55%</text>
+        <text x="14" y="82" fill="#7c9f8e" font-size="11.5" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">从 189 次降到 67 次</text>
+      </g>
+
+      <!-- KPI 2 -->
+      <g transform="translate(208, 56)">
+        <rect x="0" y="0" width="176" height="96" rx="10" fill="#12221c" stroke="#244437" stroke-width="1"/>
+        <text x="14" y="24" fill="#8fb0a0" font-size="12" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">本地规则拦掉噪音</text>
+        <text x="14" y="61" fill="#34d399" font-size="30" font-weight="800" font-family="'Cascadia Mono', Consolas, monospace">81.0%</text>
+        <text x="14" y="82" fill="#7c9f8e" font-size="11.5" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">不花 Token · 重要更新 0 漏报</text>
+      </g>
+
+      <!-- KPI 3 -->
+      <g transform="translate(18, 166)">
+        <rect x="0" y="0" width="176" height="96" rx="10" fill="#12221c" stroke="#244437" stroke-width="1"/>
+        <text x="14" y="24" fill="#8fb0a0" font-size="12" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">原文数字与日期核对</text>
+        <text x="14" y="61" fill="#f7f9f2" font-size="30" font-weight="800" font-family="'Cascadia Mono', Consolas, monospace">100.0%</text>
+        <text x="14" y="82" fill="#7c9f8e" font-size="11.5" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">价格/日期/版本 0 例编造</text>
+      </g>
+
+      <!-- KPI 4 -->
+      <g transform="translate(208, 166)">
+        <rect x="0" y="0" width="176" height="96" rx="10" fill="#12221c" stroke="#244437" stroke-width="1"/>
+        <text x="14" y="24" fill="#8fb0a0" font-size="12" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">真实模型识别 F1</text>
+        <text x="14" y="61" fill="#f7f9f2" font-size="30" font-weight="800" font-family="'Cascadia Mono', Consolas, monospace">98.57%</text>
+        <text x="14" y="82" fill="#7c9f8e" font-size="11.5" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">紧急/重要/一般 全部分对</text>
+      </g>
+    </g>
+
+    <rect x="0.75" y="0.75" width="1278.5" height="378.5" rx="17.5" fill="none" stroke="#2a4b3d" stroke-width="1.5"/>
+  </g>
+</svg>

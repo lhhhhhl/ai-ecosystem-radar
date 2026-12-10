@@ -1,208 +1,258 @@
-# AI Ecosystem Radar
+<div align="center">
 
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Framework: Starlette](https://img.shields.io/badge/Backend-Starlette%20%2B%20Uvicorn-05998B)](https://www.starlette.io/)
-[![Docker Compose](https://img.shields.io/badge/Deploy-Docker%20Compose-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
-[![Eval Benchmark](https://img.shields.io/badge/Eval-112%20Golden%20%2B%2015%20Hard%20Cases-2EA44F)](BENCHMARK.md)
+<a href="https://www.modelscope.cn/studios/huilinlv/ai-ecosystem-radar">
+  <img src="docs/assets/banner.svg" alt="AI Ecosystem Radar — 自动追踪大模型调价、API 下线与开源框架更新" width="100%" />
+</a>
+
+<br />
+<br />
+
+[![Live Demo](https://img.shields.io/badge/在线体验-免登录直接试玩-226247?style=for-the-badge&logo=vercel&logoColor=d7f67c)](https://www.modelscope.cn/studios/huilinlv/ai-ecosystem-radar)
+[![CI](https://github.com/lhhhhhl/ai-ecosystem-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/lhhhhhl/ai-ecosystem-radar/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/自动化测试-33%20项通过-2EA44F?logo=pytest&logoColor=white)](services/python-agent/tests)
+[![Real-LLM Eval](https://img.shields.io/badge/真实模型评测-127%20样本%20%7C%200%20例编造-05998B)](BENCHMARK.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **AI 生态异动归因与 FinOps 风控平台** —— 面向 AI 应用团队的模型/框架变更感知、成本影响测算与跨角色协同工作台。
+<p>
+  <a href="https://www.modelscope.cn/studios/huilinlv/ai-ecosystem-radar"><strong>🚀 在线体验</strong></a> ·
+  <a href="#-界面预览">🖼️ 界面预览</a> ·
+  <a href="#-核心做法">✨ 怎么做的</a> ·
+  <a href="#-流程图与技术取舍">🏗️ 架构取舍</a> ·
+  <a href="#-真实模型对比测试">📊 对比实测</a> ·
+  <a href="#-抓外网踩过的真坑">🛠️ 真实踩坑</a> ·
+  <a href="#-本地运行">⚡ 本地运行</a>
+</p>
+
+</div>
+
+> [!TIP]
+> **免登录直接试玩（不用装环境，也不用填 API Key）**：打开 **[魔搭创空间在线 Demo](https://www.modelscope.cn/studios/huilinlv/ai-ecosystem-radar)**，可以直接看到 DeepSeek 调价拆解、修改前后原文对比、各家模型月费用比价和评测面板。
 
 ---
 
-## 1. 项目定位与核心痛点
+## 📌 这是做什么的？
 
-大模型厂商、开源推理/Agent 框架与 AI 工具链处于高频周更甚至日更状态，工程团队在实际运维中长期面临四类问题：
+大模型厂商和开源框架几乎每周都在**调价、下线旧模型、改接口或修高危漏洞**，消息散在官网定价页、更新日志和 GitHub Release 里。人工挨个盯很耗时间；直接把网页全文丢给大模型处理，不仅每天要为大量页脚时间戳、排版微调白花 Token，还容易把价格或下线日期看错、编错。
 
-1. **监测噪音极高**：官网文档页脚时间戳、构建 Hash、URL 追踪参数、格式微调与社区营销文案混杂在变更流中，人工巡检或全量丢给大模型处理都会造成极高的认知负担与 Token 浪费。
-2. **暗中下线与破坏性变更风险**：模型弃用倒计时（Deprecation Sunset）、SDK Breaking Change、安全漏洞补丁往往分散在 Release Notes、GitHub Releases 与官网定价表，漏看一条就可能导致线上调用报错。
-3. **API 调价与算力成本黑盒**：输入/输出调价、Prompt Caching 缓存命中折扣、长上下文阶梯定价变化后，团队很难第一时间换算出“我自己的业务账单每月会多花还是省多少钱”。
-4. **跨部门信息断层**：研发关心兼容性与版本升级、产品关心能力替代与 ROI、运营关心用户侧公告与定价口径，原始英文更新日志无法直接转化为各角色可执行的决策建议。
+**AI Ecosystem Radar** 自动盯住 **169 个主流官网与开源仓库**，把零散更新整理成一条条能直接落地的提醒：
+1. **先用本地规则挡噪音**：页脚时间、网址跟踪参数、样式微调直接过滤，不花模型钱；
+2. **大小模型分工解读**：小模型先挑出真正重要的变动，贵模型只负责细读，并合并多渠道重复消息；
+3. **算清账 + 留原文证据**：自动算出业务每月省/多花多少钱，分别写好**研发、产品、运营**要做的事，每条数字都能回查原文。
 
-**AI Ecosystem Radar** 通过「分层采集 → 零成本去噪 → 双模型三视角归因 → FinOps 测算与分群触达 → 离线评测飞轮」五层闭环，将杂乱的上游生态变更转化为可溯源、可量化、可协作的工程决策信号。
+### 实测数据（全部可在本地一键复现）
+
+| 大家最关心的指标 | 实测结果 | 数据来源 |
+|---|---|---|
+| **贵模型调用减少** | **`-64.55%`**（从 `189` 次降到 `67` 次，总花费 **`-14.59%`**） | 阿里云百炼 `qwen-flash` + `qwen4-max` 四组实测 ([BENCHMARK.md](BENCHMARK.md)) |
+| **本地规则拦掉的噪音** | **`81.0%`**（标准题集 **`88.5%`**），重要更新 **`0` 漏报** | 127 条样本实测，拦截阶段不花 Token ([eval/ablation_report.json](eval/ablation_report.json)) |
+| **识别准确度与防编造** | **F1 `98.57%`** · 召回 **`100%`** · 分级 **`100%`** · **`0` 例编造** | 价格、下线日期、版本号全部对照原文核查 |
+| **真实外网抓取与测试** | 覆盖 **`169`** 个信源 · **`33/33`** 项测试通过 · 揪出并修复 **`7`** 个空壳页面 | 连续 7 天实抓 53 个外网网站记录 ([docs/LIVE_BAD_CASES.md](docs/LIVE_BAD_CASES.md)) |
 
 ---
 
-## 2. 核心特性与系统架构
+## 🖼️ 界面预览
 
-### 系统数据流架构
+### 1. 主工作台：优先队列、月费用变化与三角色行动建议
+自动筛出跟自己技术栈相关的更新，算出每月省/多花多少钱，同屏列出 **研发、产品、运营** 各自要处理的事，并支持一键复制迁移工单：
+
+![主工作台：优先队列与三角色建议](docs/screenshots/workbench-overview.png)
+
+### 2. 修改前后原文对比与历史记录（防模型瞎编）
+每条结论下面都附带**旧版本 vs 新版本单元格高亮对比**和历史调价时间线，点一下就能核对原文依据：
+
+![修改前后原文对比与历史记录](docs/screenshots/tri-perspective-detail.png)
+
+### 3. 全网模型横向比价与月费用试算
+选好当前在用的模型、填上每月的输入/输出 Token 和缓存命中率，立刻对比换用其他模型每月能省多少钱：
+
+![全网模型横向比价与月费用试算](docs/screenshots/finops-compare.png)
+
+<details>
+<summary><strong>🔍 展开查看：准确度评测台与过滤阈值对比界面</strong></summary>
+<br />
+
+![准确度评测台界面](docs/screenshots/eval-dashboard.png)
+
+</details>
+
+---
+
+## ✨ 核心做法
+
+### 1. 抓 169 个官网和仓库，遇到反爬和空页面能自己处理
+- 内置 **169 个常用源**（52 个默认开启 + 8 个按方向拆的扩展包）和 **300+ 模型价格表**，涵盖 OpenAI、Anthropic、DeepSeek、Google、阿里百炼、vLLM、LangGraph、LiteLLM、Dify、MCP 等。
+- 按域名限速，支持 HTTP `ETag / 304` 省流量；遇到官网 403 反爬或 GitHub 60 次/小时限流时，自动切到官方 Release Atom 源。
+- 实抓时踩过“返回 HTTP 200 但页面靠 JS 渲染、抓下来是空壳”的坑，现在会主动检测正文是否为空，异常直接告警而不是假装抓取成功。
+
+### 2. 能用代码挡掉的噪音，绝不花钱调模型
+- 在调任何大模型前，先用纯代码去掉页脚时间、构建编号、URL 跟踪参数和纯空格/格式改动，再做表格单元格对比和 **64 位 SimHash** 近似去重。
+- 专门加了**数字/价格/版本号保护**：避免把 `$0.27 → $0.14` 这种字数很少但很关键的调价当成拼写微调滤掉，实测挡掉 **`81.0%`** 噪音且重要更新 **`0` 漏报**。
+
+### 3. 小模型初筛 + 贵模型细读，没填 Key 也能跑
+- **两级分工**：便宜、快的小模型先判断是不是噪音、属于哪个紧急级别；只有真更新才交给强模型生成研发/产品/运营建议，把贵模型调用从 `189` 次压到 `67` 次（**`-64.55%`**）。
+- **合并重复消息 + 记住历史**：72 小时内把官网、公告、GitHub 说的同一件事合成一条，并自动带上这家厂商以前的调价记录做对照。
+- **不依赖 Key 也能用**：没配 `LLM_API_KEY` 或上游 API 报错时，自动切回本地规则模式（中位耗时 `0.7ms`），跑测试和演示都不受影响。
+
+### 4. 直接算账、排期、搜代码，并对数字做原文核查
+- **三种算账方式**：可以按当前月花费反推用量，也可以调缓存命中率/长文本/批量请求滑块，或者直接导入账单 CSV。
+- **帮研发省事**：汇总模型下线倒计时日历，支持一键生成迁移工单和代码库排查命令（`rg`），并支持按角色发飞书、钉钉或邮件提醒。
+- **防模型瞎编**：单独写了一层事实核查器，检查模型输出里的价格、截止日期和版本号是不是都能在原文里找到（127 条实测 **`0` 例编造**）；用户标错的案例也能回流评测集，用来重新挑更合适的过滤阈值。
+
+---
+
+## 🏗️ 流程图与技术取舍
 
 ```mermaid
 flowchart TD
-    L0["L0 分层采集与健康监控 (169 生态源 + 自定义订阅 / 304 省流 / Atom 与 Headless 降级)"]
-    L1["L1 前置确定性零成本去噪 (模板与参数剥离 / 表格单元格 Diff / 64-bit SimHash)"]
-    L2A["L2-1 轻量模型初筛路由 (P0 / P1 / P2 / Noise)"]
-    L2B["L2-2 72h 跨源聚类去重 + 持久化时间线记忆"]
-    L2C["L2-3 强模型三视角归因 (研发 / 产品 / 运营 + 原文 Diff 溯源锚点)"]
-    L3A["FinOps 费用测算与同档位比价 + 下线倒计时"]
-    L3B["飞书 / 钉钉 / 邮件分群推送 + 迁移工单与排查指令"]
-    L4["L4 离线基准评测 + Grounding 幻觉校验 + 反馈飞轮寻优"]
+    S0["1. 定时抓取 (169 个官网/仓库 · 304 省流 · 限流切 Atom · 空壳检测)"]
+    S1["2. 本地规则过滤 (去页脚与参数 · 表格单元格对比 · 64 位 SimHash)"]
+    S2A["3. 小模型初筛 (判断是噪音，还是紧急 / 重要 / 一般)"]
+    S2B["4. 72 小时合并重复消息 + 关联历史记录"]
+    S2C["5. 贵模型细读 (拆研发 / 产品 / 运营建议 + 绑定原文对比)"]
+    S3A["费用试算 · 同类比价 · 下线倒计时"]
+    S3B["飞书 / 钉钉 / 邮件提醒 · 迁移工单与代码搜索命令"]
+    S4["离线评测 + 原文数字核查 + 误报反馈调参"]
 
-    L0 --> L1
-    L1 -- "无效噪声直接拦截 (0 Token)" --> Drop["归档过滤日志"]
-    L1 -- "实质变更片段" --> L2A
-    L2A -- "语义噪音" --> Drop
-    L2A -- "有效信号" --> L2B
-    L2B --> L2C
-    L2C --> L3A
-    L2C --> L3B
-    L2C -. "人工反馈与生产 Bad Case 回流" .-> L4
-    L4 -. "L1 阈值寻优热更新" .-> L1
+    S0 --> S1
+    S1 -- "无关改动直接挡掉 (0 Token)" --> Drop["记录过滤日志"]
+    S1 -- "真实变动" --> S2A
+    S2A -- "语义噪音" --> Drop
+    S2A -- "有效更新" --> S2B
+    S2B --> S2C
+    S2C --> S3A
+    S2C --> S3B
+    S2C -. "人工纠错与真实难例回流" .-> S4
+    S4 -. "更新过滤阈值" .-> S1
 ```
 
-### 核心模块亮点
+### 为什么这么做？（几个关键取舍）
 
-- **分层信源覆盖与健康度可观测**：
-  - 内置 **169 个生态源**（`52` 个默认高优源 + `8` 个按领域划分的专题扩展包），覆盖主流模型厂商、开源推理/Agent 框架（vLLM、LangGraph、LiteLLM、MCP、Dify 等）与 AI 产品；
-  - 支持自定义网页 / GitHub 仓库订阅，自动识别并同步 **300+ 模型定价目录**（支持 LiteLLM `model_prices_and_context_window.json` 与 OpenRouter Models API）；
-  - 采集层内置域名级并发限流、HTTP `ETag / If-Modified-Since` 304 条件请求、403/GitHub 限流自动降级 Atom，以及 **HTTP 200 SPA 空壳检测**与连续失败熔断统计。
-- **前置确定性零成本去噪管线（L1）**：
-  - 在不消耗任何 LLM Token 的前提下，先剥离时间线、版权、构建 Hash、UTM 参数与纯排版/错别字差异，结合 **64-bit SimHash** 近似去重与数字/价格敏感受保护规则，将绝大部分无效更新拦截在调用大模型之前。
-- **跨渠道多源聚合 + 双模型路由 + 三视角溯源归因（L2）**：
-  - 72 小时滑动窗口自动将同一事件在官网定价表、更新日志、GitHub Releases 的多条信息合并为一条 `CanonicalEvent`，并基于持久化时间线（`timeline_points`）输出历史对比上下文；
-  - 采用「轻量模型初筛 + 强模型深度归因」架构（未配置 `LLM_API_KEY` 时可自动无缝降级为本地确定性规则引擎），输出**研发（R&D）/ 产品（PM）/ 运营（Ops）三视角**影响评估及原文前后对照高亮锚点。
-- **FinOps 多模式费用测算、同档位比价与下线倒计时**：
-  - 内置三模式成本测算引擎：**月花费反推**（例如按当前月预算与对话/Agent/RAG 负载比例反算 Token）、**缓存命中与长上下文/Batch 比例滑块调节**、**账单 CSV 一键导入**；
-  - 结合模型目录提供**同档位替代模型横向比价**（如主力旗舰/轻量高并发/长推理场景）以及模型弃用下线日历（Deprecation Watchdog）。
-- **轻量协作路由与闭环触达（L3 & L4）**：
-  - 支持**研发 / 产品 / 运营**独立关注组订阅、飞书/钉钉签名 Webhook 分群推送、下线催办、事件认领状态流转及一键生成迁移工单/排查命令；
-  - 配套 **Grounding 事实核查**（校验输出中的价格/日期/版本号是否均可回溯到原文）及人工反馈飞轮与阈值网格寻优。
+| 遇到的问题 | 我们的做法 | 为什么不用更简单的办法？ |
+|---|---|---|
+| **网页每次抓都有小变动** | 先用纯代码规则 + 表格对比 + SimHash 过滤 | 全丢给大模型既费钱又慢，还容易被页脚“2 分钟前更新”干扰判断 |
+| **大模型又贵又容易撞限流** | 小模型初筛 + 贵模型只读有效更新 | 全用贵模型调用次数多出 `2.8` 倍，高并发容易触发限流 |
+| **大模型偶尔会编造价格或日期** | 单独写核查逻辑，逐个核对价格、日期、版本号是否在原文出现 | 只在提示词里写“不要编造”没法保证稳定，也没法跑自动化测试 |
+| **部署太重没人愿意试用** | 本地 SQLite 一条命令能跑；上生产再切 Docker (PostgreSQL + Redis) | 一上来就强依赖一堆中间件，开发调试、跑评测和挂在线 Demo 都很麻烦 |
 
 ---
 
-## 3. 技术栈
+## 📊 真实模型对比测试
 
-| 层级 | 选型与说明 |
+为了确认这套拆法是不是真的省钱又好用，我整理了 **127 条测试样本**（`112` 条标准标注样本 [eval/golden_dataset.jsonl](eval/golden_dataset.jsonl) + `15` 条从真实外网抓出来的难题 [eval/real_world_hard_cases.jsonl](eval/real_world_hard_cases.jsonl)），用阿里云百炼真实接口（`qwen-flash` + `qwen4-max`）跑了 4 组对比：
+
+![4 组方案真实模型对比实测](docs/assets/ablation-benchmark.svg)
+
+| 方案 | 规则滤掉噪音 (漏报) | 贵模型调用 | 查准 / 查全 / **F1** | 分级准确度 | 真实总花费 | 原文核查 |
+|---|---:|---:|---:|---:|---:|---:|
+| ① 只跑本地规则（不用大模型） | `81.0%` (`0`) | `0` 次 | `100.0%` / `100.0%` / **`100.00%`** | `97.1%` | `$0.0000` (`0.7ms`) | `100%` (`0` 例编造) |
+| ② 对照组（不过滤 + 全用贵模型） | 未开启 | `189` 次 | `100.0%` / `98.6%` / **`99.27%`** | `98.5%` | `$0.1337` (`150.2K` tok) | `100%` (`0` 例编造) |
+| ③ 先规则过滤 + 全用贵模型 | `81.0%` (`0`) | `141` 次 (`-25.4%`) | `100.0%` / `98.6%` / **`99.27%`** | `98.5%` | `$0.1284` (`-3.99%`) | `100%` (`0` 例编造) |
+| **④ 完整方案（规则 + 大小模型分工）** | **`81.0%` (`0`)** | **`67` 次 (`-64.55%`)** | **`97.2%` / `100.0%` / `98.57%`** | **`100.0%`** | **`$0.1142` (`-14.59%`)** | **`100%` (`0` 例编造)** |
+
+> 每组详细的耗时、Token 数、以及具体错分了哪两条样本，见 **[BENCHMARK.md](BENCHMARK.md)** 和原始结果 **[eval/ablation_report.json](eval/ablation_report.json)**。
+
+---
+
+## 🛠️ 抓外网踩过的真坑
+
+在 `2026-12-02 ~ 2026-12-09` 连续实抓 **53 个外网网站**（存下 `124` 份快照、`115` 条真实事件）的过程中，碰到了 3 类典型问题，都已经修完并加进了回归测试（完整记录见 **[docs/LIVE_BAD_CASES.md](docs/LIVE_BAD_CASES.md)**）：
+
+| 碰到的真实问题 | 当时的现象 | 怎么修的 |
+|---|---|---|
+| **返回 200 但抓下来是空页面** | 智谱、月之暗面、混元定价页和 Windsurf 等 7 个页面靠前端 JS 渲染，直接抓返回 `HTTP 200` 但提取正文 `0` 字节，旧代码误以为抓取正常 | 在 `collector.py` 加了空正文检查：收到 `200` 且原始 HTML ≥ 200 字节但正文为空时直接报错并提示降级 |
+| **官网反爬与 GitHub 接口限流** | 官网遇到 Cloudflare 403 拦截；没配 `GITHUB_TOKEN` 时很容易撞 60 次/小时限流 | `8` 个官网自动切备用 RSS/Atom，`16` 个仓库限流后自动切 `github_atom`，配合 `HTTP 304` 减少重复拉取 |
+| **真实网页里的奇怪误报** | OpenAI/Anthropic 状态页故障通告被当成新功能；GitHub Issue 模板、货币切换按钮漏过过滤；普通发版日志提到“废弃”二字被误标成紧急下线 | 补全噪音过滤规则、给服务故障单独归类，并把 5 条真实误报案例写进 `real_world_hard_cases.jsonl` 防以后再犯 |
+
+---
+
+## 🧰 技术栈
+
+| 部分 | 用了什么 |
 |---|---|
-| **后端 API 与网关** | Python 3.11+、Starlette、Uvicorn、Pydantic v2、HTTPX |
-| **存储与异步队列** | SQLite（零依赖开箱即用）/ PostgreSQL 16（Docker 生产化配置）、Redis 7 |
-| **前端工作台** | 模块化原生 HTML5 / CSS3 / Vanilla JS（无重构建链路，支持响应式与 iframe 嵌入） |
-| **AI 分析引擎** | OpenAI 兼容协议双模型路由（支持 DeepSeek、阿里云百炼 Qwen、OpenAI 等）+ 本地零成本启发式兜底 |
-| **容器化与工程化** | Docker、Docker Compose、PyYAML、BeautifulSoup4、Pytest |
+| **后端与接口** | Python 3.11+、Starlette、Uvicorn、Pydantic v2、HTTPX |
+| **数据库与队列** | 本地/演示用 SQLite（免配置）；Docker 部署用 PostgreSQL 16 + Redis 7 |
+| **大模型与评测** | OpenAI 兼容接口（已测阿里云百炼 Qwen / DeepSeek）+ 本地规则兜底 + 原文事实核查 |
+| **前端页面** | 原生 HTML5 / CSS3 / JS（无构建步骤，打开即跑） |
+| **测试与部署** | GitHub Actions 自动测试、Pytest（33 项测试）、Docker Compose、BeautifulSoup4 |
 
 ---
 
-## 4. 核心评测表现（Eval Benchmarks）
+## ⚡ 本地运行
 
-在 **112 条人工标注基准评测集**（[eval/golden_dataset.jsonl](eval/golden_dataset.jsonl)，含 `60` 条真实信号 / `52` 条噪声干扰）上的自动化测试结果：
+### 方式 1：直接在线试玩（最快）
+打开 **[魔搭创空间在线 Demo](https://www.modelscope.cn/studios/huilinlv/ai-ecosystem-radar)**，免登录即可体验。
 
-| 评测指标 | 基准评测表现 | 工程意义 |
-|---|---:|---|
-| **前置去噪噪音拦截率（L1）** | **88.5%**（重要变动 `0` 漏报） | 在 $0 Token 消耗下拦截近九成无效页面波动，无关键信号泄露 |
-| **跨渠道重复信息去重率** | **≥ 91.7%**（当前基线实测 `100.0%`） | 官网/GitHub/博客多处同源通知自动折叠，避免重复告警与重复归因 |
-| **单条有效异动 AI 分析成本** | **< $0.003**（较无去噪方案节省 **35.1%+**） | 仅对穿过 L1 且经初筛的有效变更触发深度三视角归因 |
-| **端到端 Precision / Recall / F1** | **100.0% / 100.0% / 100.00%** | 精准区分技术性变更与非功能性干扰，保障告警信噪比 |
-| **Grounding 幻觉校验通过率** | **100.0%** | 价格、日期、版本号等关键数值严格锚定原文摘录 |
-
-> **扩展实测记录**：在引入外网生产爬虫抽样构建的 **127 样本全集**（112 基准 + 15 条真实外网困难样本）与 **阿里云百炼真实 API（`qwen-flash` + `qwen4-max`）四组消融实验**中，完整架构将强模型调用从 189 次降至 67 次（**-64.55%**）、Grounding 幻觉保持 `0` 例，详见 [BENCHMARK.md](BENCHMARK.md) 与真实爬虫 Bad Case 复盘 [docs/LIVE_BAD_CASES.md](docs/LIVE_BAD_CASES.md)。
-
----
-
-## 5. 界面预览（Screenshots）
-
-> 待补充高清运行截图，请将图片放入 [`docs/screenshots/`](docs/screenshots/) 目录即可生效：
-
-### 主工作台：今日优先队列与异动收件箱
-![主工作台监控看板](docs/screenshots/workbench-overview.png)
-
-### 三视角影响归因与原文前后 Diff 溯源
-![三视角归因详情](docs/screenshots/tri-perspective-detail.png)
-
-### FinOps 三模式费用测算与同档位比价
-![FinOps 费用测算页](docs/screenshots/finops-compare.png)
-
----
-
-## 6. 快速开始（Quick Start）
-
-### 环境要求
-- **容器化部署**：Docker 与 Docker Compose v2
-- **本地直连开发**：Python `3.11+`
-
-### 1) 配置环境变量
+### 方式 2：本地 Python 一键启动（SQLite，无需额外装数据库）
 
 ```bash
-cp .env.example .env
-```
-
-按需编辑 `.env`（若暂不填写 `LLM_API_KEY`，系统仍可在 **$0 本地启发式模式** 下完整运行所有功能与评测）：
-
-```dotenv
-# 示例：接入 DeepSeek 或阿里云百炼（OpenAI 兼容接口）
-LLM_BASE_URL=https://api.deepseek.com/v1
-LLM_API_KEY=your_api_key_here
-LLM_LIGHT_MODEL=deepseek-chat
-LLM_STRONG_MODEL=deepseek-reasoner
-```
-
-### 2) 方式 A：Docker Compose 一键启动（含 PostgreSQL + Redis）
-
-```bash
-docker compose up -d --build
-```
-
-启动完成后访问：
-- 主工作台：`http://localhost:8080/`
-- 健康检查：`http://localhost:8080/healthz`
-
-### 3) 方式 B：本地 SQLite 零依赖运行（推荐开发/演示）
-
-```bash
+# 1. 安装依赖（需要 Python 3.11+）
 python -m pip install -e "./services/python-agent[dev]"
+
+# 2. （可选）填入大模型 API Key；不填也能直接以 $0 本地规则模式完整运行
+cp .env.example .env
+
+# 3. 启动服务
 python run_local.py --host 127.0.0.1 --port 8080
 ```
 
-启动后访问 `http://127.0.0.1:8080/`（可选参数 `--db data/radar_local.db`；设置 `RADAR_DEMO_MODE=true` 可开启公开只读演示模式，用于简历作品集安全托管，详见 [app.py](app.py) 与根目录 [Dockerfile](Dockerfile)）。
+打开浏览器访问 `http://127.0.0.1:8080/`（加上环境变量 `RADAR_DEMO_MODE=true` 就是和线上一样的只读演示模式）。
 
-### 4) 运行测试与评测
+### 方式 3：Docker Compose 启动（带 PostgreSQL + Redis）
 
 ```bash
-# 运行单元与集成回归测试
+cp .env.example .env
+docker compose up -d --build
+# 页面: http://localhost:8080/  |  健康检查: http://localhost:8080/healthz
+```
+
+### 运行测试与复现对比实验
+
+```bash
+# 跑完 33 项单元和接口测试
 PYTHONPATH=services/python-agent/src python -m pytest services/python-agent/tests -v
 
-# 运行 L4 112 条基准评测（离线规则基线）
+# 跑 112 条标准样本评测（本地规则基线）
 PYTHONPATH=services/python-agent/src python -m radar_agent.l4.evaluator --tag l4-golden-v1
 
-# 运行 4 组架构消融实验（加 --dry-run 离线验证；去掉 --dry-run 并设置 LLM_API_KEY 进行真实 API 消融）
+# 跑 4 组方案对比（--dry-run 为离线验证；配好 LLM_API_KEY 去掉 --dry-run 跑真实接口）
 PYTHONPATH=services/python-agent/src python -m radar_agent.l4.ablation --dry-run
 ```
 
 ---
 
-## 7. 项目目录结构
+<details>
+<summary><strong>📂 展开查看：项目目录结构</strong></summary>
 
 ```text
 ai-ecosystem-radar/
-├── configs/                        # 内置监控信源与专题包配置
-│   ├── sources.yaml                # 52 个默认核心生态信源定义
-│   └── source_packs.yaml           # 8 个扩展领域专题包（共含 169 个唯一信源）
+├── .github/workflows/ci.yml        # GitHub Actions 自动测试配置
+├── configs/
+│   ├── sources.yaml                # 52 个默认开启的监控源
+│   └── source_packs.yaml           # 8 个按方向拆的扩展源包（合计 169 个不重复信源）
 ├── docs/
-│   ├── screenshots/                # README 界面预览截图存放目录
-│   └── LIVE_BAD_CASES.md           # 真实外网采集审计与 Bad Case 修复记录
-├── eval/                           # L4 黄金评测集、困难样本集与评估报告产出
-│   ├── golden_dataset.jsonl        # 112 条标注基准评测样本
+│   ├── assets/                     # README 封面图、对比实测图和分享封面
+│   ├── screenshots/                # 界面运行截图
+│   └── LIVE_BAD_CASES.md           # 真实外网抓取排查与修复记录
+├── eval/
+│   ├── golden_dataset.jsonl        # 112 条标准标注测试样本
 │   ├── real_world_hard_cases.jsonl # 15 条真实外网困难样本
-│   └── ablation_report.json        # 4 组消融实验量化报告明细
-├── infra/
-│   └── postgres/init.sql           # PostgreSQL 初始化表结构
+│   └── ablation_report.json        # 4 组对比实测原始数据
+├── infra/postgres/init.sql         # PostgreSQL 建表脚本
 ├── services/python-agent/
-│   ├── pyproject.toml              # 包元信息与依赖声明
-│   ├── Dockerfile                  # Docker Compose 服务端镜像定义
 │   ├── src/radar_agent/
-│   │   ├── gateway/                # L0 采集、L3 推送、FinOps 测算、Starlette 网关与静态前端
-│   │   ├── l1_mirror/              # L1 零成本确定性 Diff 与 SimHash 去噪引擎
-│   │   ├── l2/                     # L2 双模型路由、跨源聚类、时间线记忆与归因管线
-│   │   ├── l4/                     # L4 基准评测、Grounding 核查、飞轮寻优与消融/采集审计工具
-│   │   └── models/                 # Pydantic 数据模型定义
-│   └── tests/                      # 网关 API、L1/L2/L4 单元测试与回归测试
-├── .env.example                    # 环境变量配置模板（安全脱敏示例）
-├── .gitignore                      # 忽略密钥、数据库、日志与本地临时产物
-├── app.py                          # 云端公开演示入口（兼容 ModelScope Studio Gradio 容器）
-├── BENCHMARK.md                    # L1/L2 真实大模型 4 组消融实验报告
-├── docker-compose.yml              # Radar + PostgreSQL + Redis 一键编排
-├── Dockerfile                      # 公开只读演示环境镜像（PORT=7860, RADAR_DEMO_MODE=true）
-├── LICENSE                         # MIT 开源协议
-├── README.md                       # 项目说明文档
-├── requirements.txt                # 核心运行时依赖清单
-└── run_local.py                    # 本地 SQLite 单命令启动入口
+│   │   ├── gateway/                # 网页抓取、费用试算、推送通知、API 网关与前端页面
+│   │   ├── l1_mirror/              # 本地规则过滤、表格对比与 SimHash 去重
+│   │   ├── l2/                     # 大小模型路由、72 小时合并重复消息与历史记录
+│   │   ├── l4/                     # 离线评测、原文数字核查、调参与对比脚本
+│   │   └── models/                 # 数据结构定义
+│   └── tests/                      # 33 项单元与接口测试
+├── app.py                          # 魔搭创空间启动入口
+├── BENCHMARK.md                    # 4 组真实大模型对比报告
+├── docker-compose.yml              # Docker 一键编排
+├── Dockerfile                      # 公开演示镜像
+├── LICENSE                         # MIT 协议
+└── run_local.py                    # 本地一键启动脚本
 ```
+
+</details>

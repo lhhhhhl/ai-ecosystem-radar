@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AI 生态异动雷达，追踪模型定价、API 和工具更新，保留变更证据并按团队角色解读影响。">
+  <title>AI 生态异动雷达 · AI Ecosystem Radar</title>
+  <link rel="stylesheet" href="static/css/portfolio.css">
+</head>
+<body>
+  <header class="site-header layout">
+    <a class="brand" href="portfolio" aria-label="AI 生态异动雷达首页">
+      <span class="brand-mark" aria-hidden="true"></span>
+      AI Ecosystem Radar
+    </a>
+    <nav aria-label="作品导航">
+      <a href="#architecture">系统设计</a>
+      <a class="header-demo" href="workbench?sample=boot-sig-01-deepseek-table">在线 Demo <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero layout" aria-labelledby="project-title">
+      <div class="hero-copy">
+        <h1 id="project-title">AI 生态<br>异动<span>雷达</span></h1>
+        <p class="hero-description">模型价格、API 和工具更新散落在官网与发布日志里。雷达把同一次变更归成一条事件，保留原文差异，并告诉研发、产品和运营各自需要关注什么。</p>
+        <a class="primary-action" href="workbench?sample=boot-sig-01-deepseek-table">
+          进入 Demo <span aria-hidden="true">↗</span>
+        </a>
+        <p class="action-note">免登录 · 直接打开价格变更案例</p>
+      </div>
+
+      <figure class="case" aria-labelledby="case-title">
+        <div class="case-top"><span><i aria-hidden="true"></i> 预置演示样例</span><span>定价变更</span></div>
+        <div class="case-content">
+          <div class="case-title-row"><h2 id="case-title">DeepSeek API 调价</h2><span class="case-tag">P0</span></div>
+          <p class="case-label">官网定价页 + 官方公告 <span aria-hidden="true">→</span> 同一条事件</p>
+          <div class="diff" aria-label="示例中的输入和输出单价对比">
+            <div class="diff-path">deepseek-chat <span>USD / 100 万 tokens</span></div>
+            <div class="diff-line removed"><span aria-hidden="true">−</span><span>变更前</span><code>$0.27 输入 / $1.10 输出</code></div>
+            <div class="diff-line added"><span aria-hidden="true">+</span><span>变更后</span><code>$0.14 输入 / $0.28 输出</code></div>
+          </div>
+          <dl class="case-roles">
+            <div><dt>研发</dt><dd>按现有调用量重估成本</dd></div>
+            <div><dt>产品</dt><dd>重算功能成本与定价空间</dd></div>
+            <div><dt>运营</dt><dd>更新供应商预算与简报</dd></div>
+          </dl>
+        </div>
+        <figcaption>样例价格用于演示变更处理流程。</figcaption>
+      </figure>
+    </section>
+
+    <section class="architecture" id="architecture" aria-labelledby="architecture-title">
+      <div class="layout architecture-inner">
+        <div class="section-heading">
+          <h2 id="architecture-title">从页面变更到团队决策</h2>
+          <p>沿着同一条事件回看原文、对照角色解读，再用离线样本验证整条链路。</p>
+        </div>
+        <ol class="pipeline">
+          <li><h3>采集与快照</h3><p>按域限流，使用条件请求追踪定价页、公告和发布日志。</p></li>
+          <li><h3>差异与去噪</h3><p>对比区块和表格单元格，过滤导航、时间戳和近重复文本。</p></li>
+          <li><h3>聚合与归因</h3><p>跨来源合并事件，保存历史时间线，为三种角色生成解读。</p></li>
+          <li><h3>分级触达</h3><p>将优先级转成关注组提醒、简报和协作任务。</p></li>
+          <li><h3>离线评测</h3><p>用标注样本评测去噪、信号识别、聚类去重和估算成本。</p></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer layout">
+    <span>AI Ecosystem Radar</span>
+    <span>Python · Starlette · SQLite</span>
+  </footer>
+</body>
+</html>

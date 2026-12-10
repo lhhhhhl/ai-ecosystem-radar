@@ -1,0 +1,67 @@
+services:
+  radar-app:
+    build:
+      context: ./services/python-agent
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      API_HOST: "0.0.0.0"
+      API_PORT: "8080"
+      RADAR_LOCAL_DB: /app/data/radar_local.db
+      RADAR_SCHEDULER_ENABLED: "${RADAR_SCHEDULER_ENABLED:-true}"
+      RADAR_DEMO_MODE: "${RADAR_DEMO_MODE:-false}"
+      DATABASE_URL: "postgres://${POSTGRES_USER:-radar}:${POSTGRES_PASSWORD:-change_me_local_dev}@postgres:5432/${POSTGRES_DB:-ai_radar}?sslmode=disable"
+      REDIS_URL: "${REDIS_URL:-redis://redis:6379/0}"
+      COLLECTOR_MAX_WORKERS: "${COLLECTOR_MAX_WORKERS:-12}"
+    ports:
+      - "${API_PORT:-8080}:8080"
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./eval:/app/eval
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-ai_radar}"
+      POSTGRES_USER: "${POSTGRES_USER:-radar}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-change_me_local_dev}"
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-radar} -d ${POSTGRES_DB:-ai_radar}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pg_data:

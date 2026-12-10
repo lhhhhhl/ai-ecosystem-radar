@@ -1,0 +1,169 @@
+# AI Ecosystem Radar - Curated Built-in Source Packs (8 Domains, 117 Sources)
+# Combined with the 52 default core sources in configs/sources.yaml -> 169 Built-in Curated Sources.
+# Users can subscribe by domain pack (1-click) or pick individual sources, plus unlimited custom URLs.
+
+packs:
+  - id: cloud_llm_vendors
+    name: 全球与国内云模型托管
+    description: 覆盖海外高速推理云、国内二线与垂类模型厂商及公有云 AI 平台定价与更新。
+    icon: radio
+    sources:
+      - { id: groq-changelog, name: GroqCloud Changelog & Pricing, vendor: Groq, category: llm_vendor, tier: 1, source_type: html_changelog, url: https://console.groq.com/docs/changelog }
+      - { id: together-changelog, name: Together AI Release Notes & Pricing, vendor: Together AI, category: llm_vendor, tier: 1, source_type: html_changelog, url: https://docs.together.ai/changelog }
+      - { id: fireworks-changelog, name: Fireworks AI Changelog, vendor: Fireworks AI, category: llm_vendor, tier: 1, source_type: html_changelog, url: https://docs.fireworks.ai/changelog }
+      - { id: xai-grok-changelog, name: xAI Grok API Release Notes, vendor: xAI, category: llm_vendor, tier: 1, source_type: html_changelog, url: https://docs.x.ai/docs/release-notes }
+      - { id: cohere-changelog, name: Cohere API Changelog, vendor: Cohere, category: llm_vendor, tier: 1, source_type: html_changelog, url: https://docs.cohere.com/changelog }
+      - { id: siliconflow-docs, name: 硅基流动 SiliconFlow 模型广场与计费, vendor: SiliconFlow, category: llm_vendor, tier: 1, source_type: pricing_table, url: https://docs.siliconflow.cn/cn/userguide/introduction }
+      - { id: baidu-qianfan-docs, name: 百度千帆大模型平台更新与计费, vendor: Baidu Qianfan, category: llm_vendor, tier: 1, source_type: pricing_table, url: https://cloud.baidu.com/doc/WENXINWORKSHOP/s/hlrk4akp7 }
+      - { id: stepfun-pricing, name: 阶跃星辰 StepFun API 定价与模型, vendor: StepFun, category: llm_vendor, tier: 1, source_type: pricing_table, url: https://platform.stepfun.com/docs/pricing/details }
+      - { id: zeroone-yi-releases, name: 零一万物 Yi Model Releases, vendor: 01.AI, category: llm_vendor, tier: 2, source_type: github_releases, repo: 01-ai/Yi-1.5 }
+      - { id: replicate-changelog, name: Replicate Platform Changelog, vendor: Replicate, category: llm_vendor, tier: 2, source_type: html_changelog, url: https://replicate.com/changelog }
+      - { id: vertex-ai-release-notes, name: Google Cloud Vertex AI Release Notes RSS, vendor: Google Cloud, category: llm_vendor, tier: 2, source_type: rss_feed, url: https://cloud.google.com/feeds/vertex-ai-release-notes.xml }
+      - { id: cloudflare-workers-ai, name: Cloudflare Workers AI Changelog RSS, vendor: Cloudflare, category: llm_vendor, tier: 2, source_type: rss_feed, url: https://developers.cloudflare.com/workers-ai/changelog/index.xml }
+      - { id: hf-inference-docs, name: HuggingFace Inference Providers Hub, vendor: HuggingFace, category: llm_vendor, tier: 2, source_type: github_releases, repo: huggingface/huggingface_hub }
+      - { id: sambanova-docs, name: SambaNova Cloud Release Notes, vendor: SambaNova, category: llm_vendor, tier: 2, source_type: html_changelog, url: https://docs.sambanova.ai/cloud/docs/get-started/release-notes }
+
+  - id: inference_serving
+    name: 推理引擎与算力调度
+    description: 跟踪 GPU 推理加速引擎、量化框架、分布式 Serving 与算力调度大版本变更。
+    icon: activity
+    sources:
+      - { id: tensorrt-llm-releases, name: NVIDIA TensorRT-LLM Releases, vendor: NVIDIA, category: oss_framework, tier: 2, source_type: github_releases, repo: NVIDIA/TensorRT-LLM }
+      - { id: hf-tgi-releases, name: HuggingFace Text Generation Inference (TGI), vendor: HuggingFace, category: oss_framework, tier: 2, source_type: github_releases, repo: huggingface/text-generation-inference }
+      - { id: lmdeploy-releases, name: InternLM LMDeploy Releases, vendor: InternLM, category: oss_framework, tier: 2, source_type: github_releases, repo: InternLM/lmdeploy }
+      - { id: mlx-lm-releases, name: Apple MLX-LM Releases, vendor: Apple, category: oss_framework, tier: 2, source_type: github_releases, repo: ml-explore/mlx-lm }
+      - { id: exllamav2-releases, name: ExLlamaV2 Quantized Inference Releases, vendor: ExLlamaV2, category: oss_framework, tier: 2, source_type: github_releases, repo: turboderp-org/exllamav2 }
+      - { id: mlc-llm-releases, name: MLC-LLM Universal Deployment Releases, vendor: MLC, category: oss_framework, tier: 2, source_type: github_releases, repo: mlc-ai/mlc-llm }
+      - { id: triton-server-releases, name: NVIDIA Triton Inference Server Releases, vendor: NVIDIA, category: oss_framework, tier: 2, source_type: github_releases, repo: triton-inference-server/server }
+      - { id: ray-releases, name: Ray Distributed Compute & Serve Releases, vendor: Anyscale, category: oss_framework, tier: 2, source_type: github_releases, repo: ray-project/ray }
+      - { id: bentoml-releases, name: BentoML AI Serving Releases, vendor: BentoML, category: oss_framework, tier: 2, source_type: github_releases, repo: bentoml/BentoML }
+      - { id: kserve-releases, name: KServe Kubernetes Model Serving Releases, vendor: KServe, category: oss_framework, tier: 2, source_type: github_releases, repo: kserve/kserve }
+      - { id: skypilot-releases, name: SkyPilot Multi-Cloud GPU Orchestration, vendor: SkyPilot, category: oss_framework, tier: 2, source_type: github_releases, repo: skypilot-org/skypilot }
+      - { id: modal-client-releases, name: Modal Serverless GPU Client Releases, vendor: Modal, category: oss_framework, tier: 2, source_type: github_releases, repo: modal-labs/modal-client }
+      - { id: deepspeed-releases, name: Microsoft DeepSpeed Releases, vendor: Microsoft, category: oss_framework, tier: 2, source_type: github_releases, repo: deepspeedai/DeepSpeed }
+      - { id: flash-attention-releases, name: FlashAttention Kernel Releases, vendor: FlashAttention, category: oss_framework, tier: 2, source_type: github_releases, repo: Dao-AILab/flash-attention }
+      - { id: transformers-releases, name: HuggingFace Transformers Releases, vendor: HuggingFace, category: oss_framework, tier: 2, source_type: github_releases, repo: huggingface/transformers }
+
+  - id: agents_workflows
+    name: Agent 编排与工作流
+    description: 跟踪主流多智能体框架、低代码工作流平台与 RAG 编排引擎发版与破坏性变更。
+    icon: target
+    sources:
+      - { id: crewai-releases, name: CrewAI Multi-Agent Framework Releases, vendor: CrewAI, category: oss_framework, tier: 2, source_type: github_releases, repo: crewAIInc/crewAI }
+      - { id: autogen-releases, name: Microsoft AutoGen Releases, vendor: Microsoft, category: oss_framework, tier: 2, source_type: github_releases, repo: microsoft/autogen }
+      - { id: llamaindex-releases, name: LlamaIndex Python Releases, vendor: LlamaIndex, category: oss_framework, tier: 2, source_type: github_releases, repo: run-llama/llama_index }
+      - { id: pydantic-ai-releases, name: PydanticAI Agent Framework Releases, vendor: Pydantic, category: oss_framework, tier: 2, source_type: github_releases, repo: pydantic/pydantic-ai }
+      - { id: haystack-releases, name: deepset Haystack Pipeline Releases, vendor: deepset, category: oss_framework, tier: 2, source_type: github_releases, repo: deepset-ai/haystack }
+      - { id: semantic-kernel-releases, name: Microsoft Semantic Kernel Releases, vendor: Microsoft, category: oss_framework, tier: 2, source_type: github_releases, repo: microsoft/semantic-kernel }
+      - { id: smolagents-releases, name: HuggingFace smolagents Releases, vendor: HuggingFace, category: oss_framework, tier: 2, source_type: github_releases, repo: huggingface/smolagents }
+      - { id: agno-releases, name: Agno (Phidata) Multimodal Agent Releases, vendor: Agno, category: oss_framework, tier: 2, source_type: github_releases, repo: agno-agi/agno }
+      - { id: openhands-releases, name: OpenHands AI Software Engineer Releases, vendor: OpenHands, category: oss_framework, tier: 2, source_type: github_releases, repo: All-Hands-AI/OpenHands }
+      - { id: metagpt-releases, name: MetaGPT Multi-Agent Releases, vendor: MetaGPT, category: oss_framework, tier: 2, source_type: github_releases, repo: FoundationAgents/MetaGPT }
+      - { id: flowise-releases, name: Flowise Visual LLM Flow Releases, vendor: Flowise, category: oss_framework, tier: 2, source_type: github_releases, repo: FlowiseAI/Flowise }
+      - { id: ragflow-releases, name: RAGFlow Deep Document RAG Releases, vendor: InfiniFlow, category: oss_framework, tier: 2, source_type: github_releases, repo: infiniflow/ragflow }
+      - { id: maxkb-releases, name: MaxKB Open-Source Knowledge Base Releases, vendor: Fit2Cloud, category: oss_framework, tier: 2, source_type: github_releases, repo: 1Panel-dev/MaxKB }
+      - { id: bisheng-releases, name: BISHENG Enterprise LLM App Platform, vendor: DataElem, category: oss_framework, tier: 2, source_type: github_releases, repo: dataelement/bisheng }
+      - { id: langflow-releases, name: Langflow Visual Agent Builder Releases, vendor: Langflow, category: oss_framework, tier: 2, source_type: github_releases, repo: langflow-ai/langflow }
+      - { id: mastra-releases, name: Mastra TypeScript AI Agent Releases, vendor: Mastra, category: oss_framework, tier: 2, source_type: github_releases, repo: mastra-ai/mastra }
+
+  - id: vector_rag
+    name: 向量数据库与文档解析
+    description: 跟踪主流向量检索引擎、混合搜索引擎及 PDF/网页高保真解析工具更新。
+    icon: search
+    sources:
+      - { id: milvus-releases, name: Milvus Vector Database Releases, vendor: Zilliz, category: oss_framework, tier: 2, source_type: github_releases, repo: milvus-io/milvus }
+      - { id: qdrant-releases, name: Qdrant Vector Search Engine Releases, vendor: Qdrant, category: oss_framework, tier: 2, source_type: github_releases, repo: qdrant/qdrant }
+      - { id: weaviate-releases, name: Weaviate Vector Database Releases, vendor: Weaviate, category: oss_framework, tier: 2, source_type: github_releases, repo: weaviate/weaviate }
+      - { id: chroma-releases, name: Chroma AI-Native Embedding DB Releases, vendor: Chroma, category: oss_framework, tier: 2, source_type: github_releases, repo: chroma-core/chroma }
+      - { id: lancedb-releases, name: LanceDB Multimodal Vector DB Releases, vendor: LanceDB, category: oss_framework, tier: 2, source_type: github_releases, repo: lancedb/lancedb }
+      - { id: pgvector-releases, name: pgvector PostgreSQL Extension Releases, vendor: pgvector, category: oss_framework, tier: 2, source_type: github_releases, repo: pgvector/pgvector }
+      - { id: meilisearch-releases, name: Meilisearch Hybrid Search Releases, vendor: Meilisearch, category: oss_framework, tier: 2, source_type: github_releases, repo: meilisearch/meilisearch }
+      - { id: vespa-releases, name: Vespa Large-Scale Hybrid Search Releases, vendor: Vespa, category: oss_framework, tier: 2, source_type: github_releases, repo: vespa-engine/vespa }
+      - { id: unstructured-releases, name: Unstructured Document ETL Releases, vendor: Unstructured, category: oss_framework, tier: 2, source_type: github_releases, repo: Unstructured-IO/unstructured }
+      - { id: docling-releases, name: IBM Docling PDF & Doc Parser Releases, vendor: IBM, category: oss_framework, tier: 2, source_type: github_releases, repo: docling-project/docling }
+      - { id: mineru-releases, name: OpenDataLab MinerU PDF Parser Releases, vendor: OpenDataLab, category: oss_framework, tier: 2, source_type: github_releases, repo: opendatalab/MinerU }
+      - { id: firecrawl-releases, name: Firecrawl Web-to-Markdown Releases, vendor: Firecrawl, category: oss_framework, tier: 2, source_type: github_releases, repo: mendableai/firecrawl }
+      - { id: crawl4ai-releases, name: Crawl4AI LLM Web Crawler Releases, vendor: Crawl4AI, category: oss_framework, tier: 2, source_type: github_releases, repo: unclecode/crawl4ai }
+      - { id: markitdown-releases, name: Microsoft MarkItDown Releases, vendor: Microsoft, category: oss_framework, tier: 2, source_type: github_releases, repo: microsoft/markitdown }
+      - { id: jina-reader-releases, name: Jina AI Reader Releases, vendor: Jina AI, category: oss_framework, tier: 2, source_type: github_releases, repo: jina-ai/reader }
+
+  - id: sdks_gateways_protocols
+    name: 官方 SDK、AI 网关与协议
+    description: 跟踪主流模型官方 SDK、MCP 协议 SDK/官方 Server 及多模型统一路由网关更新。
+    icon: file
+    sources:
+      - { id: openai-python-sdk, name: OpenAI Python SDK Releases, vendor: OpenAI, category: oss_framework, tier: 2, source_type: github_releases, repo: openai/openai-python }
+      - { id: openai-node-sdk, name: OpenAI Node/TypeScript SDK Releases, vendor: OpenAI, category: oss_framework, tier: 2, source_type: github_releases, repo: openai/openai-node }
+      - { id: anthropic-python-sdk, name: Anthropic Python SDK Releases, vendor: Anthropic, category: oss_framework, tier: 2, source_type: github_releases, repo: anthropics/anthropic-sdk-python }
+      - { id: anthropic-ts-sdk, name: Anthropic TypeScript SDK Releases, vendor: Anthropic, category: oss_framework, tier: 2, source_type: github_releases, repo: anthropics/anthropic-sdk-typescript }
+      - { id: google-genai-python-sdk, name: Google GenAI Python SDK Releases, vendor: Google, category: oss_framework, tier: 2, source_type: github_releases, repo: googleapis/python-genai }
+      - { id: mcp-python-sdk, name: MCP Official Python SDK Releases, vendor: MCP, category: oss_framework, tier: 2, source_type: github_releases, repo: modelcontextprotocol/python-sdk }
+      - { id: mcp-ts-sdk, name: MCP Official TypeScript SDK Releases, vendor: MCP, category: oss_framework, tier: 2, source_type: github_releases, repo: modelcontextprotocol/typescript-sdk }
+      - { id: mcp-official-servers, name: MCP Official Reference Servers Releases, vendor: MCP, category: oss_framework, tier: 2, source_type: github_releases, repo: modelcontextprotocol/servers }
+      - { id: langchain-core-releases, name: LangChain Core Releases, vendor: LangChain, category: oss_framework, tier: 2, source_type: github_releases, repo: langchain-ai/langchain }
+      - { id: instructor-releases, name: Instructor Structured Outputs Releases, vendor: Instructor, category: oss_framework, tier: 2, source_type: github_releases, repo: 567-labs/instructor }
+      - { id: outlines-releases, name: Outlines Constrained Decoding Releases, vendor: dottxt, category: oss_framework, tier: 2, source_type: github_releases, repo: dottxt-ai/outlines }
+      - { id: portkey-gateway-releases, name: Portkey AI Gateway Releases, vendor: Portkey, category: oss_framework, tier: 2, source_type: github_releases, repo: Portkey-AI/gateway }
+      - { id: new-api-releases, name: New-API Multi-Model Proxy Releases, vendor: New-API, category: oss_framework, tier: 2, source_type: github_releases, repo: QuantumNous/new-api }
+      - { id: higress-ai-gateway, name: Alibaba Higress AI Gateway Releases, vendor: Alibaba, category: oss_framework, tier: 2, source_type: github_releases, repo: alibaba/higress }
+      - { id: tensorzero-releases, name: TensorZero LLM Gateway & Feedback Loop, vendor: TensorZero, category: oss_framework, tier: 2, source_type: github_releases, repo: tensorzero/tensorzero }
+      - { id: openai-codex-cli, name: OpenAI Codex CLI Releases, vendor: OpenAI, category: ai_product, tier: 3, source_type: github_releases, repo: openai/codex }
+
+  - id: eval_llmops_security
+    name: 评测、可观测性与安全护栏
+    description: 跟踪 LLM Tracing、自动化评测框架、红队安全测试与内容合规护栏更新。
+    icon: alert
+    sources:
+      - { id: langfuse-releases, name: Langfuse LLM Engineering Platform Releases, vendor: Langfuse, category: oss_framework, tier: 2, source_type: github_releases, repo: langfuse/langfuse }
+      - { id: arize-phoenix-releases, name: Arize Phoenix AI Observability Releases, vendor: Arize, category: oss_framework, tier: 2, source_type: github_releases, repo: Arize-ai/phoenix }
+      - { id: ragas-releases, name: Ragas RAG Evaluation Releases, vendor: Ragas, category: oss_framework, tier: 2, source_type: github_releases, repo: explodinggradients/ragas }
+      - { id: deepeval-releases, name: DeepEval LLM Testing Framework Releases, vendor: Confident AI, category: oss_framework, tier: 2, source_type: github_releases, repo: confident-ai/deepeval }
+      - { id: promptfoo-releases, name: Promptfoo Eval & Red-Teaming Releases, vendor: Promptfoo, category: oss_framework, tier: 2, source_type: github_releases, repo: promptfoo/promptfoo }
+      - { id: openllmetry-releases, name: Traceloop OpenLLMetry Releases, vendor: Traceloop, category: oss_framework, tier: 2, source_type: github_releases, repo: traceloop/openllmetry }
+      - { id: mlflow-releases, name: MLflow GenAI & Tracking Releases, vendor: MLflow, category: oss_framework, tier: 2, source_type: github_releases, repo: mlflow/mlflow }
+      - { id: wandb-weave-releases, name: Weights & Biases Weave Releases, vendor: W&B, category: oss_framework, tier: 2, source_type: github_releases, repo: wandb/weave }
+      - { id: helicone-releases, name: Helicone AI Gateway & Logging Releases, vendor: Helicone, category: oss_framework, tier: 2, source_type: github_releases, repo: Helicone/helicone }
+      - { id: nemo-guardrails-releases, name: NVIDIA NeMo Guardrails Releases, vendor: NVIDIA, category: oss_framework, tier: 2, source_type: github_releases, repo: NVIDIA/NeMo-Guardrails }
+      - { id: garak-releases, name: NVIDIA Garak LLM Vulnerability Scanner, vendor: NVIDIA, category: oss_framework, tier: 2, source_type: github_releases, repo: NVIDIA/garak }
+      - { id: guardrails-ai-releases, name: Guardrails AI Validation Releases, vendor: Guardrails AI, category: oss_framework, tier: 2, source_type: github_releases, repo: guardrails-ai/guardrails }
+      - { id: trulens-releases, name: TruLens Agent Evaluation Releases, vendor: TruEra, category: oss_framework, tier: 2, source_type: github_releases, repo: truera/trulens }
+      - { id: inspect-ai-releases, name: UK AISI Inspect AI Evaluation Framework, vendor: UK AISI, category: oss_framework, tier: 2, source_type: github_releases, repo: UKGovernmentBEIS/inspect_ai }
+
+  - id: coding_multimodal
+    name: AI 编程与多模态生态
+    description: 跟踪头部开源 AI Coding Agent、实时音视频、语音合成与图像/视频生成生态。
+    icon: wallet
+    sources:
+      - { id: aider-releases, name: Aider AI Pair Programming Releases, vendor: Aider, category: ai_product, tier: 3, source_type: github_releases, repo: Aider-AI/aider }
+      - { id: cline-releases, name: Cline Autonomous Coding Agent Releases, vendor: Cline, category: ai_product, tier: 3, source_type: github_releases, repo: cline/cline }
+      - { id: roo-code-releases, name: Roo Code IDE Agent Releases, vendor: Roo Code, category: ai_product, tier: 3, source_type: github_releases, repo: RooCodeInc/Roo-Code }
+      - { id: continue-releases, name: Continue Open-Source AI Code Assistant, vendor: Continue, category: ai_product, tier: 3, source_type: github_releases, repo: continuedev/continue }
+      - { id: opencode-releases, name: OpenCode Terminal Coding Agent Releases, vendor: OpenCode, category: ai_product, tier: 3, source_type: github_releases, repo: sst/opencode }
+      - { id: bolt-diy-releases, name: Bolt.diy Full-Stack AI Builder Releases, vendor: Bolt.diy, category: ai_product, tier: 3, source_type: github_releases, repo: stackblitz-labs/bolt.diy }
+      - { id: comfyui-releases, name: ComfyUI Diffusion Workflow Releases, vendor: ComfyUI, category: ai_product, tier: 3, source_type: github_releases, repo: comfyanonymous/ComfyUI }
+      - { id: diffusers-releases, name: HuggingFace Diffusers Releases, vendor: HuggingFace, category: oss_framework, tier: 2, source_type: github_releases, repo: huggingface/diffusers }
+      - { id: livekit-agents-releases, name: LiveKit Realtime Voice & Video Agents, vendor: LiveKit, category: oss_framework, tier: 2, source_type: github_releases, repo: livekit/agents }
+      - { id: faster-whisper-releases, name: Faster-Whisper ASR Releases, vendor: SYSTRAN, category: oss_framework, tier: 2, source_type: github_releases, repo: SYSTRAN/faster-whisper }
+      - { id: cosyvoice-releases, name: Alibaba CosyVoice TTS Releases, vendor: Alibaba, category: oss_framework, tier: 2, source_type: github_releases, repo: FunAudioLLM/CosyVoice }
+      - { id: fish-speech-releases, name: Fish-Speech Open-Source TTS Releases, vendor: Fish Audio, category: oss_framework, tier: 2, source_type: github_releases, repo: fishaudio/fish-speech }
+      - { id: kokoro-tts-releases, name: Kokoro Lightweight TTS Releases, vendor: Kokoro, category: oss_framework, tier: 2, source_type: github_releases, repo: hexgrad/kokoro }
+      - { id: open-sora-releases, name: HPC-AI Open-Sora Video Generation, vendor: HPC-AI, category: oss_framework, tier: 2, source_type: github_releases, repo: hpcaitech/Open-Sora }
+      - { id: wan2-releases, name: Alibaba Wan2.1 Video Model Releases, vendor: Alibaba, category: oss_framework, tier: 2, source_type: github_releases, repo: Wan-Video/Wan2.1 }
+
+  - id: t4_risk_and_status
+    name: T4 早期回归风险与云状态监控
+    description: 监控主流框架发版后社区高赞回归 Bug，以及核心云与基础设施 Status 故障流。
+    icon: alert
+    sources:
+      - { id: crewai-regression-issues, name: CrewAI Early Regression Issue Monitor, vendor: CrewAI, category: oss_framework, tier: 4, source_type: github_regression_issues, repo: crewAIInc/crewAI }
+      - { id: llamaindex-regression-issues, name: LlamaIndex Regression Issue Monitor, vendor: LlamaIndex, category: oss_framework, tier: 4, source_type: github_regression_issues, repo: run-llama/llama_index }
+      - { id: ragflow-regression-issues, name: RAGFlow High-Signal Bug Monitor, vendor: InfiniFlow, category: oss_framework, tier: 4, source_type: github_regression_issues, repo: infiniflow/ragflow }
+      - { id: milvus-regression-issues, name: Milvus Critical Regression Monitor, vendor: Zilliz, category: oss_framework, tier: 4, source_type: github_regression_issues, repo: milvus-io/milvus }
+      - { id: qdrant-regression-issues, name: Qdrant High-Signal Regression Monitor, vendor: Qdrant, category: oss_framework, tier: 4, source_type: github_regression_issues, repo: qdrant/qdrant }
+      - { id: langfuse-regression-issues, name: Langfuse Production Bug Monitor, vendor: Langfuse, category: oss_framework, tier: 4, source_type: github_regression_issues, repo: langfuse/langfuse }
+      - { id: github-status-feed, name: GitHub Platform Status Feed, vendor: GitHub, category: oss_framework, tier: 2, source_type: status_feed, url: https://www.githubstatus.com/history.atom }
+      - { id: cloudflare-status-feed, name: Cloudflare Network & AI Status Feed, vendor: Cloudflare, category: llm_vendor, tier: 2, source_type: status_feed, url: https://www.cloudflarestatus.com/history.atom }
+      - { id: huggingface-status-feed, name: HuggingFace Hub Status Feed, vendor: HuggingFace, category: oss_framework, tier: 2, source_type: status_feed, url: https://status.huggingface.co/history.atom }
+      - { id: pinecone-status-feed, name: Pinecone Vector DB Status Feed, vendor: Pinecone, category: oss_framework, tier: 2, source_type: status_feed, url: https://status.pinecone.io/history.atom }
+      - { id: together-status-feed, name: Together AI API Status Feed, vendor: Together AI, category: llm_vendor, tier: 2, source_type: status_feed, url: https://status.together.ai/history.atom }
+      - { id: replicate-status-feed, name: Replicate API Status Feed, vendor: Replicate, category: llm_vendor, tier: 2, source_type: status_feed, url: https://www.replicatestatus.com/history.atom }

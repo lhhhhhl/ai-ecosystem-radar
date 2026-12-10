@@ -1,0 +1,111 @@
+{
+  "run_tag": "l4-workbench-manual",
+  "generated_at": "2026-12-09T11:19:39.646066+00:00",
+  "eval_mode": "heuristic_fallback",
+  "is_live_llm": false,
+  "dataset_size": 127,
+  "noise_sample_count": 58,
+  "signal_sample_count": 69,
+  "l1_filtered_total": 47,
+  "l1_noise_filtered": 47,
+  "l1_false_negatives": 0,
+  "l1_denoise_rate": 0.8103,
+  "l1_overall_drop_rate": 0.3701,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "severity_accuracy": 0.971,
+  "cluster_dedup_rate": 1.0,
+  "expected_unique_clusters": 57,
+  "predicted_unique_clusters": 57,
+  "total_llm_cost_usd": 0.2094,
+  "avg_cost_per_valid_signal_usd": 0.003035,
+  "cost_savings_vs_no_l1_pct": 34.1,
+  "confusion_matrix": {
+    "TP": 69,
+    "FP": 0,
+    "TN": 58,
+    "FN": 0
+  },
+  "tier_metrics": {
+    "P0": {
+      "expected": 29.0,
+      "predicted": 29.0,
+      "correct": 28.0,
+      "accuracy": 0.9655
+    },
+    "P1": {
+      "expected": 27.0,
+      "predicted": 26.0,
+      "correct": 26.0,
+      "accuracy": 0.963
+    },
+    "P2": {
+      "expected": 13.0,
+      "predicted": 14.0,
+      "correct": 13.0,
+      "accuracy": 1.0
+    }
+  },
+  "grounding_pass_rate": 1.0,
+  "hallucination_fail_count": 0,
+  "hallucination_cases": [],
+  "dataset_breakdown": {
+    "synthetic_golden": {
+      "total": 112,
+      "tp": 60,
+      "fp": 0,
+      "tn": 52,
+      "fn": 0,
+      "l1_filtered": 46,
+      "l1_false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "real_world_hard_cases": {
+      "total": 15,
+      "tp": 9,
+      "fp": 0,
+      "tn": 6,
+      "fn": 0,
+      "l1_filtered": 1,
+      "l1_false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    }
+  },
+  "failure_cases": [
+    {
+      "sample_id": "rw-004",
+      "dataset_split": "real_world_hard_cases",
+      "stage": "L2_SEVERITY_MISMATCH",
+      "expected_severity": "P0",
+      "predicted_severity": "P2",
+      "reason": "常规小版本修复、文档补充或局部参数优化，存档备查。",
+      "source_id": "vllm-regression-issues"
+    },
+    {
+      "sample_id": "rw-007",
+      "dataset_split": "real_world_hard_cases",
+      "stage": "L2_SEVERITY_MISMATCH",
+      "expected_severity": "P1",
+      "predicted_severity": "P0",
+      "reason": "检测到定价或计费口径变更（幅度约 75.0% / 计费策略变化）。",
+      "source_id": "gemini-changelog"
+    }
+  ],
+  "l1_enabled": true,
+  "force_strong_triage": false,
+  "p50_latency_ms": 0.67,
+  "p95_latency_ms": 1.39,
+  "avg_latency_ms": 0.65,
+  "total_prompt_tokens": 0,
+  "total_completion_tokens": 0,
+  "total_tokens": 0,
+  "light_llm_calls": 0,
+  "strong_llm_calls": 0,
+  "live_llm_errors": 0,
+  "live_error_samples": []
+}

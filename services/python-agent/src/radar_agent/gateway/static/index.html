@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 动态雷达</title>
+  <link rel="stylesheet" href="/static/css/app.css?v=3">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" data-icon="activity"></span>
+        <span class="brand-name">AI 动态雷达</span>
+      </div>
+      <nav class="nav-tabs" aria-label="主导航">
+        <div class="nav-group-label">日常使用</div>
+        <button type="button" class="tab-btn active" id="tab-btn-events" data-tab="events" aria-current="page" onclick="switchTab('events')">
+          <span data-icon="activity"></span><span class="tab-label">最新动态</span><span id="nav-urgent-pill" class="nav-pill hidden"></span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-intel" data-tab="intel" onclick="switchTab('intel')">
+          <span data-icon="target"></span><span class="tab-label">比价与问答</span>
+        </button>
+
+        <div class="nav-group-label">信源与验证</div>
+        <button type="button" class="tab-btn" id="tab-btn-sources" data-tab="sources" onclick="switchTab('sources')">
+          <span data-icon="radio"></span><span class="tab-label">监控来源</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-l1" data-tab="l1" onclick="switchTab('l1')">
+          <span data-icon="activity"></span><span class="tab-label">去噪测试台</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-l4" data-tab="l4" onclick="switchTab('l4')">
+          <span data-icon="file"></span><span class="tab-label">准确度评测</span>
+        </button>
+
+        <div class="nav-group-label" data-local-only>偏好与配置</div>
+        <button type="button" class="tab-btn" id="tab-btn-profile" data-tab="profile" data-local-only onclick="switchTab('profile')">
+          <span data-icon="wallet"></span><span class="tab-label">我的关注与费用</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-settings" data-tab="settings" data-local-only onclick="switchTab('settings')">
+          <span data-icon="settings"></span><span class="tab-label">设置</span>
+        </button>
+
+        <a class="tab-btn nav-portfolio-link" data-demo-only href="portfolio"><span data-icon="arrow-up-right"></span><span class="tab-label">作品集首页</span></a>
+      </nav>
+    </aside>
+
+    <main id="main-content">
+      <header class="page-head">
+        <div class="page-head-title">
+          <h1 id="page-title" tabindex="-1">最新动态</h1>
+          <p id="page-description">按优先级聚焦影响研发、产品与运营的关键 AI 生态异动。</p>
+        </div>
+        <div class="page-head-actions">
+          <div class="role-seg" role="group" aria-label="视角切换">
+            <span class="role-seg-label">视角</span>
+            <button type="button" class="role-pill active" data-role="all" aria-pressed="true" onclick="setRoleView('all')">全部</button>
+            <button type="button" class="role-pill" data-role="rd" aria-pressed="false" onclick="setRoleView('rd')">研发</button>
+            <button type="button" class="role-pill" data-role="pm" aria-pressed="false" onclick="setRoleView('pm')">产品</button>
+            <button type="button" class="role-pill" data-role="ops" aria-pressed="false" onclick="setRoleView('ops')">运营</button>
+          </div>
+          <button type="button" class="btn" id="page-briefing" onclick="openBriefingModal()"><span data-icon="file"></span>预览简报</button>
+        </div>
+      </header>
+      <div class="kpi-strip-compact" id="kpi-strip" aria-label="动态概览">
+        <div class="kpi-compact-card"><span class="kpi-label">与我相关</span><strong class="kpi-val">—</strong></div>
+        <div class="kpi-compact-card"><span class="kpi-label">紧急提醒</span><strong class="kpi-val">—</strong></div>
+        <div class="kpi-compact-card"><span class="kpi-label">预计月费用变化</span><strong class="kpi-val">—</strong></div>
+        <div class="kpi-compact-card"><span class="kpi-label">监控中来源</span><strong class="kpi-val">—</strong></div>
+      </div>
+
+    <section id="tab-events" aria-label="最新动态">
+      <div id="origin-banner" class="event-data-note hidden"></div>
+      <div class="event-layout">
+        <section class="panel event-feed" aria-labelledby="event-feed-heading">
+          <div class="event-feed-head">
+            <div class="triage-tabs" role="tablist" aria-label="优先级队列">
+              <button type="button" class="triage-tab active" data-queue="priority" aria-selected="true" onclick="setEventQueue('priority')">今日优先 <span id="queue-count-priority" class="triage-count"></span></button>
+              <button type="button" class="triage-tab" data-queue="relevant" aria-selected="false" onclick="setEventQueue('relevant')">与我相关 <span id="queue-count-relevant" class="triage-count"></span></button>
+              <button type="button" class="triage-tab" data-queue="all" aria-selected="false" onclick="setEventQueue('all')">全部信号 <span id="queue-count-all" class="triage-count"></span></button>
+            </div>
+            <div class="event-feed-title" style="display:none;">
+              <h2 id="event-feed-heading">动态列表</h2>
+              <span id="event-count" class="muted" aria-live="polite"></span>
+            </div>
+            <div class="event-toolbar">
+              <div class="event-search-row">
+                <label class="event-search">
+                  <span id="event-search-icon" aria-hidden="true"></span>
+                  <input id="filter-q" type="search" aria-label="搜索动态" placeholder="搜索厂商、模型或关键词…" oninput="debounceLoadEvents()" />
+                </label>
+                <span id="event-count-badge" class="event-count-pill" aria-live="polite"></span>
+              </div>
+              <details class="event-more-filters">
+                <summary>高级筛选（级别 / 分类 / 状态）</summary>
+                <div class="event-filter-options">
+                  <label>提醒级别
+                    <select id="filter-sev" aria-label="提醒级别" onchange="onManualFilterChange()">
+                      <option value="ALL">全部级别</option>
+                      <option value="P0">紧急</option>
+                      <option value="P1">重要</option>
+                      <option value="P2">一般</option>
+                    </select>
+                  </label>
+                  <label>数据来源
+                    <select id="filter-origin" onchange="onManualFilterChange()">
+                      <option value="ALL">全部来源</option>
+                      <option value="live">实际监控</option>
+                      <option value="manual">手动添加</option>
+                      <option value="demo">演示数据</option>
+                    </select>
+                  </label>
+                  <label>分类
+                    <select id="filter-cat" onchange="onManualFilterChange()">
+                      <option value="ALL">全部分类</option>
+                      <option value="llm_vendor">模型厂商</option>
+                      <option value="oss_framework">开源框架</option>
+                      <option value="ai_product">AI 产品</option>
+                    </select>
+                  </label>
+                  <label>处理状态
+                    <select id="filter-status" onchange="onManualFilterChange()">
+                      <option value="ALL">全部状态</option>
+                      <option value="OPEN">待处理</option>
+                      <option value="IN_PROGRESS">处理中</option>
+                      <option value="ACKNOWLEDGED">已确认</option>
+                      <option value="RESOLVED">已解决</option>
+                      <option value="DISMISSED">已忽略</option>
+                    </select>
+                  </label>
+                  <label class="event-checkbox"><input type="checkbox" id="filter-only-rel" onchange="onManualFilterChange()" />仅看与我相关</label>
+                  <label class="event-checkbox"><input type="checkbox" id="filter-pin-rel" checked onchange="onManualFilterChange()" />相关动态置顶</label>
+                </div>
+              </details>
+            </div>
+          </div>
+          <div class="event-list" id="event-list" aria-label="动态搜索结果">
+            <div class="empty-state">正在载入动态…</div>
+          </div>
+        </section>
+        <article class="panel event-detail" id="event-detail" tabindex="-1" aria-label="动态详情">
+          <div class="empty-state">选择一条动态，查看影响和原文。</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="tab-intel" class="stack hidden" aria-label="生态资产与问答">
+      <div class="action-row">
+        <div class="seg-group" role="group" aria-label="生态资产视图">
+          <button type="button" class="seg-btn intel-subtab-btn active" data-subtab="compare" aria-pressed="true" onclick="switchIntelSubtab('compare')">横向比价与选型</button>
+          <button type="button" class="seg-btn intel-subtab-btn" data-subtab="deprecations" aria-pressed="false" onclick="switchIntelSubtab('deprecations')">下线倒计时日历</button>
+          <button type="button" class="seg-btn intel-subtab-btn" data-subtab="trends" aria-pressed="false" onclick="switchIntelSubtab('trends')">历史趋势复盘</button>
+          <button type="button" class="seg-btn intel-subtab-btn" data-subtab="rag" aria-pressed="false" onclick="switchIntelSubtab('rag')">有据问答</button>
+        </div>
+      </div>
+
+      <section id="intel-panel-compare" class="panel intel-subpanel">
+        <div class="section-head">
+          <div>
+            <h2>全网模型横向比价与替代选型</h2>
+            <p class="form-hint" data-local-only>基于 Tier-1 结构化模型价目表，按月用量与缓存命中率测算替代节省空间。</p>
+            <p class="form-hint" data-demo-only>用内置模型价目表试算月费用。可调整 Token 用量与缓存命中率。</p>
+          </div>
+        </div>
+        <div class="workflow-fields" style="margin-bottom:14px;">
+          <label>当前在用基准模型
+            <select id="compare-model-select" onchange="runModelCompare()"></select>
+          </label>
+          <label>月输入 (M Tokens)
+            <input id="compare-in-mtok" type="number" min="0" value="200" onchange="runModelCompare()" />
+          </label>
+          <label>月输出 (M Tokens)
+            <input id="compare-out-mtok" type="number" min="0" value="50" onchange="runModelCompare()" />
+          </label>
+          <label>Prompt 缓存命中率 (%)
+            <input id="compare-cache-pct" type="number" min="0" max="95" value="30" onchange="runModelCompare()" />
+          </label>
+        </div>
+        <div class="action-row" style="margin-bottom:12px;">
+          <label class="checkbox-label"><input type="checkbox" id="compare-same-tier" onchange="runModelCompare()"> 仅对比同档位模型</label>
+          <button type="button" class="btn btn-primary" onclick="runModelCompare()">重新测算对比</button>
+          <div id="compare-target-summary" style="margin-left:auto;font-size:13px;"></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>替代模型</th><th>输入 / 输出 ($/1M)</th><th>缓存读取</th><th>上下文</th><th>预计月费用</th><th>对比当前基准</th></tr></thead>
+            <tbody id="compare-tbody"><tr><td colspan="6" class="empty-state">正在加载模型目录…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="intel-panel-deprecations" class="panel intel-subpanel hidden">
+        <div class="section-head">
+          <div>
+            <h2>依赖下线倒计时日历</h2>
+            <p class="form-hint" data-local-only>汇聚模型废弃与破坏性变更截止日期，按剩余天数分级预警。</p>
+            <p class="form-hint" data-demo-only>按样例中的依赖下线和迁移截止日期分级显示。</p>
+          </div>
+          <div id="dep-summary-strip" class="action-row"></div>
+          <button type="button" class="btn btn-primary" data-local-only onclick="runWatchdogNow(this)">运行倒计时催办检查</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>预警灯</th><th>厂商与依赖</th><th>截止日期 / 倒计时</th><th>处置状态</th><th>迁移建议</th><th>操作</th></tr></thead>
+            <tbody id="dep-tbody"><tr><td colspan="6" class="empty-state">正在载入下线日历…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="intel-panel-trends" class="panel intel-subpanel hidden">
+        <div class="section-head">
+          <div>
+            <h2>历史演进与价格趋势复盘</h2>
+            <p class="form-hint">基于持久化时间线记忆库沉淀的厂商定价、版本与商业化演进脉络。</p>
+          </div>
+          <div class="action-row">
+            <input id="trends-vendor-filter" placeholder="按厂商筛选（如 deepseek / openai）" oninput="loadTimelineTrends().catch(reportError)" />
+            <button type="button" class="btn btn-primary" onclick="copyTrendsMarkdown()">复制复盘 Markdown</button>
+          </div>
+        </div>
+        <div id="trends-grid" class="channel-grid"></div>
+      </section>
+
+      <section id="intel-panel-rag" class="panel intel-subpanel hidden">
+        <div class="section-head">
+          <div>
+            <h2>生态知识库溯源问答</h2>
+            <p class="form-hint" data-local-only>基于雷达快照、事件、模型价目表与时间线作答。</p>
+            <p class="form-hint" data-demo-only>按问题检索内置样例，答案附有证据片段。</p>
+          </div>
+        </div>
+        <div class="action-row" style="margin-bottom:10px;">
+          <button type="button" class="btn" onclick="fillRagPrompt('DeepSeek 和 OpenAI 的输入输出价格对比是多少？')">问：DeepSeek vs OpenAI 价格</button>
+          <button type="button" class="btn" onclick="fillRagPrompt('最近有哪些模型下线或破坏性变更？')">问：近期下线与破坏性变更</button>
+          <button type="button" class="btn" onclick="fillRagPrompt('哪些模型支持 Prompt Caching 缓存折扣？')">问：Prompt Caching 缓存支持</button>
+        </div>
+        <form class="activity-form" onsubmit="event.preventDefault(); submitRagQuestion()">
+          <input id="rag-question-input" maxlength="500" placeholder="例如：DeepSeek 价格有什么变化？" />
+          <button type="submit" id="rag-ask-btn" class="btn btn-primary">检索并回答</button>
+        </form>
+        <div id="rag-answer-box" class="workflow-box" style="margin-top:14px;">输入问题后，将在这里展示带引用编号的溯源回答。</div>
+        <h3 style="margin:16px 0 8px;">引用证据来源</h3>
+        <ul id="rag-citations-list" class="activity-list"></ul>
+      </section>
+    </section>
+
+    <section id="tab-profile" class="hidden">
+      <div class="profile-layout">
+        <form class="panel profile-form" onsubmit="event.preventDefault(); saveStackProfile()">
+          <h2>我的关注</h2>
+          <p class="muted">选出你在用的模型、工具和厂商，更快找到与你相关的动态。</p>
+          <fieldset id="profile-fields" disabled>
+            <div class="profile-section">
+              <div class="profile-field-head">
+                <h3 id="profile-vendors-label">模型厂商和 AI 产品</h3>
+                <div class="profile-choices">
+                  <button type="button" class="profile-text-btn" onclick="toggleAllChips('vendor', true)">全选</button>
+                  <button type="button" class="profile-text-btn" onclick="toggleAllChips('vendor', false)">清空</button>
+                </div>
+              </div>
+              <div class="chip-group" id="profile-vendor-chips" role="group" aria-labelledby="profile-vendors-label"></div>
+            </div>
+            <div class="profile-section">
+              <div class="profile-field-head">
+                <h3 id="profile-models-label">模型和开源工具</h3>
+                <div class="profile-choices">
+                  <button type="button" class="profile-text-btn" onclick="toggleAllChips('entity', true)">全选</button>
+                  <button type="button" class="profile-text-btn" onclick="toggleAllChips('entity', false)">清空</button>
+                </div>
+              </div>
+              <div class="chip-group" id="profile-entity-chips" role="group" aria-labelledby="profile-models-label"></div>
+            </div>
+            <div class="profile-section">
+              <label class="profile-field" for="profile-keywords">
+                <span>其他关注关键词</span>
+                <input id="profile-keywords" type="text" placeholder="例如 批量处理，限流，缓存" aria-describedby="profile-keywords-hint" />
+              </label>
+              <p id="profile-keywords-hint" class="muted profile-hint">多个关键词用逗号隔开。</p>
+            </div>
+            <div class="profile-section profile-usage">
+              <h3>FinOps 费用估算引擎（三种录入方式）</h3>
+              <p class="muted profile-hint">支持按月花费反推、精细 Token 参数（含缓存/长上下文/Batch 折算）或直接导入账单 CSV。</p>
+              <div class="seg-group" id="profile-mode-group" role="group" aria-label="用量录入方式" style="margin:8px 0 12px;">
+                <button type="button" class="seg-btn profile-mode-btn" data-mode="spend" aria-pressed="false" onclick="setProfileInputMode('spend')">按月花费反推</button>
+                <button type="button" class="seg-btn profile-mode-btn active" data-mode="tokens" aria-pressed="true" onclick="setProfileInputMode('tokens')">按 Token 参数</button>
+                <button type="button" class="seg-btn profile-mode-btn" data-mode="csv" aria-pressed="false" onclick="setProfileInputMode('csv')">导入账单 CSV</button>
+              </div>
+
+              <div id="profile-mode-spend" class="hidden" style="display:grid;gap:10px;margin-bottom:12px;">
+                <div class="profile-usage-defaults">
+                  <label class="profile-field" for="profile-monthly-spend">
+                    <span>当前月均 API 花费</span>
+                    <input id="profile-monthly-spend" type="number" min="0" step="any" placeholder="例如 20000" />
+                  </label>
+                  <label class="profile-field" for="profile-spend-currency">
+                    <span>花费币种</span>
+                    <select id="profile-spend-currency">
+                      <option value="CNY">人民币 (¥)</option>
+                      <option value="USD">美元 ($)</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="profile-field" for="profile-workload-preset">
+                  <span>主要业务场景（用于自动反推输入/输出 Token 比例）</span>
+                  <select id="profile-workload-preset">
+                    <option value="chat">对话 / 客服（输入:输出 ≈ 3:1）</option>
+                    <option value="agent_code" selected>代码 / Agent（输入:输出 ≈ 10:1）</option>
+                    <option value="rag_long">长文档 / RAG（输入:输出 ≈ 20:1）</option>
+                  </select>
+                </label>
+              </div>
+
+              <div id="profile-mode-tokens">
+                <div class="profile-usage-defaults">
+                  <label class="profile-field" for="profile-in-mtok">
+                    <span>每月输入（百万 Token）</span>
+                    <input id="profile-in-mtok" type="number" min="0" step="any" />
+                  </label>
+                  <label class="profile-field" for="profile-out-mtok">
+                    <span>每月输出（百万 Token）</span>
+                    <input id="profile-out-mtok" type="number" min="0" step="any" />
+                  </label>
+                </div>
+                <details id="profile-usage-details" style="margin-top:8px;">
+                  <summary>给模型或厂商单独设置用量</summary>
+                  <p class="muted profile-hint">先采用模型用量，其次采用厂商用量，最后采用上方的默认用量。</p>
+                  <datalist id="usage-name-suggestions"></datalist>
+                  <div id="profile-usage-rows"></div>
+                  <button type="button" class="btn" id="profile-add-usage" onclick="addUsageRow()">添加用量</button>
+                </details>
+              </div>
+
+              <div id="profile-mode-csv" class="hidden" style="display:grid;gap:8px;margin-bottom:12px;">
+                <p class="muted profile-hint">兼容 OpenAI / Anthropic / DeepSeek / LiteLLM 导出的月度 Usage CSV（需含 model、input_tokens/prompt_tokens 列，支持自动识别缓存命中率）。</p>
+                <input type="file" id="profile-csv-file" accept=".csv,text/csv" onchange="loadCsvFileIntoTextarea(this)" />
+                <textarea id="profile-csv-text" rows="4" placeholder="model,input_tokens,output_tokens,cached_tokens&#10;deepseek-chat,180000000,45000000,72000000&#10;gpt-4o,60000000,15000000,18000000"></textarea>
+                <div class="action-row">
+                  <button type="button" class="btn btn-primary" onclick="importUsageCsvNow(this)">解析 CSV 并更新用量</button>
+                </div>
+              </div>
+
+              <details style="margin-top:10px;">
+                <summary>FinOps 精细折算参数（缓存命中率 / 长上下文 / Batch / 汇率）</summary>
+                <div class="workflow-fields" style="margin-top:10px;">
+                  <label>Prompt 缓存命中率：<strong id="lbl-cache-pct">0%</strong>
+                    <input id="profile-cache-ratio" type="range" min="0" max="90" step="5" value="0" oninput="document.getElementById('lbl-cache-pct').textContent = this.value + '%'" />
+                  </label>
+                  <label>长上下文 (>128K) 占比：<strong id="lbl-longctx-pct">0%</strong>
+                    <input id="profile-longctx-ratio" type="range" min="0" max="100" step="5" value="0" oninput="document.getElementById('lbl-longctx-pct').textContent = this.value + '%'" />
+                  </label>
+                  <label>Batch 异步批处理占比：<strong id="lbl-batch-pct">0%</strong>
+                    <input id="profile-batch-ratio" type="range" min="0" max="100" step="5" value="0" oninput="document.getElementById('lbl-batch-pct').textContent = this.value + '%'" />
+                  </label>
+                  <label>汇率基准 (1 USD = ? CNY)
+                    <input id="profile-fx-rate" type="number" min="1" step="0.05" value="7.2" />
+                  </label>
+                </div>
+              </details>
+            </div>
+            <div class="action-row profile-actions">
+              <button type="submit" class="btn btn-primary">保存并重新估算</button>
+              <button type="button" class="btn" onclick="resetStackProfile()">恢复默认</button>
+            </div>
+          </fieldset>
+          <p id="profile-loading" class="muted profile-hint" role="status">正在读取关注设置…</p>
+        </form>
+        <div class="panel profile-billing">
+          <div class="section-head">
+            <div>
+              <h2>预计费用变化</h2>
+              <p class="muted">按已记录的价格调整和你设置的月用量估算。美元和人民币分别汇总。</p>
+            </div>
+          </div>
+          <div id="billing-kpis" aria-live="polite">正在估算费用…</div>
+          <div class="profile-billing-head">
+            <h3>价格变动明细</h3>
+            <button type="button" class="profile-text-btn" onclick="openEventsOnlyRelevant()">看与我相关的动态</button>
+          </div>
+          <ul class="profile-pricing-list" id="billing-items"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-sources" class="stack hidden" aria-labelledby="page-title">
+      <div class="sources-grid" data-local-only>
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <h2>自动检查</h2>
+              <p class="form-hint">开启后，系统会按各来源的检查频率查找更新。</p>
+            </div>
+            <span id="sched-status-badge" class="badge badge-muted">读取状态中</span>
+          </div>
+          <form id="scheduler-form">
+            <div class="action-row">
+              <label class="checkbox-label"><input type="checkbox" id="cfg-sched-enabled"> 启用自动检查</label>
+              <label for="cfg-sched-interval">默认间隔</label>
+              <input type="number" id="cfg-sched-interval" min="5" max="1440" value="60" required style="width:80px" aria-label="默认间隔（分钟）"><span class="muted">分钟</span>
+              <button type="submit" class="btn">保存</button>
+            </div>
+          </form>
+          <div id="sched-meta" class="source-meta muted"></div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" onclick="runCollect('live', this)">检查全部启用来源</button>
+            <button type="button" class="btn" onclick="triggerSchedulerTick(this)">检查到期来源</button>
+          </div>
+          <p id="collect-result" class="result-line muted" role="status"></p>
+        </section>
+
+        <section class="panel sources-form" id="source-add">
+          <div class="section-head">
+            <div>
+              <h2>添加来源</h2>
+              <p class="form-hint">可添加定价页、官网更新页、GitHub 仓库或 RSS 订阅。</p>
+            </div>
+          </div>
+          <form id="source-form">
+            <div class="source-primary">
+              <div class="form-group">
+                <label class="form-label" for="sub-target">来源地址</label>
+                <input id="sub-target" placeholder="https://… 或 owner/repo" required>
+              </div>
+              <button type="button" class="btn" onclick="probeCustomSource(this)">测试地址</button>
+            </div>
+            <details>
+              <summary>更多选项</summary>
+              <div class="form-grid">
+                <label class="form-group"><span class="form-label">显示名称</span><input id="sub-name" placeholder="自动生成"></label>
+                <label class="form-group"><span class="form-label">厂商或组织</span><input id="sub-vendor" placeholder="自动识别"></label>
+                <label class="form-group"><span class="form-label">分类</span>
+                  <select id="sub-cat">
+                    <option value="oss_framework">开源框架</option>
+                    <option value="llm_vendor">模型厂商</option>
+                    <option value="ai_product">AI 产品</option>
+                  </select>
+                </label>
+                <label class="form-group"><span class="form-label">来源类型</span>
+                  <select id="sub-type">
+                    <option value="">自动识别</option>
+                    <option value="github_releases">GitHub 发布记录</option>
+                    <option value="rss_feed">RSS / Atom 订阅</option>
+                    <option value="html_changelog">官网更新页</option>
+                    <option value="markdown_raw">Markdown 文件</option>
+                    <option value="pricing_table">定价页</option>
+                  </select>
+                </label>
+                <label class="form-group"><span class="form-label">检查频率（分钟）</span><input id="sub-interval" type="number" min="5" max="1440" placeholder="使用默认间隔"></label>
+                <label class="form-group"><span class="form-label">备用地址（可选）</span><input id="sub-fallback" placeholder="https://…"></label>
+              </div>
+            </details>
+            <div class="action-row">
+              <button class="btn btn-primary" type="submit">添加来源</button>
+              <label class="checkbox-label"><input type="checkbox" id="sub-fetch-now" checked> 添加后立即检查</label>
+            </div>
+          </form>
+          <div id="probe-output" class="test-banner" role="status"></div>
+          <details class="source-presets">
+            <summary>常用来源</summary>
+            <div class="preset-bar" id="presets-bar"></div>
+          </details>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h2>内置精选信源库（按领域一键订阅）</h2>
+            <p class="form-hint" id="source-packs-summary">正在读取内置精选信源库…</p>
+          </div>
+        </div>
+        <div id="source-packs-grid" class="channel-grid">
+          <div class="empty-state">正在读取领域信源包…</div>
+        </div>
+      </section>
+
+      <section class="panel source-list">
+        <div class="section-head">
+          <div>
+            <h2>已添加来源</h2>
+            <p class="form-hint" id="sources-count">正在读取来源…</p>
+          </div>
+          <button type="button" class="btn" data-local-only onclick="refreshSourceStatus(this)">刷新状态</button>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="监控来源列表">
+          <table>
+            <thead><tr><th data-local-only>监控</th><th>来源</th><th>分类</th><th>间隔（分钟）</th><th>最近结果</th><th>最近检查</th><th data-local-only>操作</th></tr></thead>
+            <tbody id="sources-tbody"><tr><td colspan="7" class="empty-state">正在读取来源…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <details class="panel" data-local-only>
+        <summary>检查记录</summary>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="来源检查记录">
+          <table>
+            <thead><tr><th>时间</th><th>检查方式</th><th>结果</th></tr></thead>
+            <tbody id="patrol-history-tbody"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="tab-settings" class="hidden">
+      <p id="settings-load-result" class="test-banner" role="status"></p>
+      <div class="settings-grid">
+        <section class="panel">
+          <div class="section-head">
+            <h2>AI 模型</h2>
+            <span id="cfg-llm-badge" class="badge badge-muted">正在读取</span>
+          </div>
+          <p class="form-hint">接入支持 OpenAI 接口的模型服务，用来判断提醒的重要程度和影响。未配置密钥时，系统使用本地规则分析。</p>
+          <form onsubmit="event.preventDefault(); saveLlmSettings()">
+            <div class="preset-bar" aria-label="服务商预设">
+              <button class="btn" type="button" onclick="applyLlmPreset('openai')">OpenAI</button>
+              <button class="btn" type="button" onclick="applyLlmPreset('deepseek')">DeepSeek</button>
+              <button class="btn" type="button" onclick="applyLlmPreset('bailian')">阿里云百炼</button>
+              <button class="btn" type="button" onclick="applyLlmPreset('openrouter')">OpenRouter</button>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cfg-llm-base-url">服务地址</label>
+              <input id="cfg-llm-base-url" type="url" placeholder="https://api.openai.com/v1" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cfg-llm-api-key">访问密钥 <span id="cfg-llm-key-status" class="form-hint"></span></label>
+              <div class="input-wrap">
+                <input id="cfg-llm-api-key" type="password" autocomplete="new-password" placeholder="留空保留已保存的密钥" />
+                <button class="btn" type="button" aria-label="显示或隐藏访问密钥" onclick="toggleSecret('cfg-llm-api-key', this)">显示</button>
+                <button class="btn" type="button" id="btn-clear-llm-key" onclick="clearLlmKey()">清除</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="cfg-llm-light-model">判断级别的模型</label>
+                <input id="cfg-llm-light-model" type="text" placeholder="gpt-4o-mini" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cfg-llm-strong-model">分析影响的模型</label>
+                <input id="cfg-llm-strong-model" type="text" placeholder="gpt-4o" />
+              </div>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-primary" type="submit">保存模型设置</button>
+              <button class="btn" type="button" id="btn-test-llm" onclick="testLlmConnection()">测试已保存的连接</button>
+            </div>
+            <p id="llm-test-result" class="test-banner" role="status"></p>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <h2>飞书 / 钉钉群通知</h2>
+            <span id="cfg-webhook-badge" class="badge badge-muted">正在读取</span>
+          </div>
+          <p class="form-hint">在群里添加自定义机器人，把机器人地址填到这里。紧急提醒和团队简报会发到已配置的群。</p>
+          <form onsubmit="event.preventDefault(); saveWebhookSettings()">
+            <div class="settings-channels">
+              <div class="sub-card">
+                <h3>飞书</h3>
+                <div class="form-group">
+                  <label class="form-label" for="cfg-feishu-url">机器人地址</label>
+                  <input id="cfg-feishu-url" type="url" placeholder="粘贴飞书机器人地址" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="cfg-feishu-secret">签名密钥（可选）<span id="cfg-feishu-sec-badge" class="form-hint"></span></label>
+                  <div class="input-wrap">
+                    <input id="cfg-feishu-secret" type="password" autocomplete="new-password" placeholder="开启签名校验时填写" />
+                    <button class="btn" type="button" aria-label="显示或隐藏飞书签名密钥" onclick="toggleSecret('cfg-feishu-secret', this)">显示</button>
+                    <button class="btn" type="button" id="btn-clear-feishu-secret" onclick="clearWebhookSecret('feishu_secret')">清除</button>
+                  </div>
+                </div>
+              </div>
+              <div class="sub-card">
+                <h3>钉钉或企业微信</h3>
+                <div class="form-group">
+                  <label class="form-label" for="cfg-generic-url">机器人地址</label>
+                  <input id="cfg-generic-url" type="url" placeholder="粘贴钉钉或企业微信机器人地址" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="cfg-generic-secret">钉钉签名密钥（可选）<span id="cfg-generic-sec-badge" class="form-hint"></span></label>
+                  <div class="input-wrap">
+                    <input id="cfg-generic-secret" type="password" autocomplete="new-password" placeholder="钉钉开启加签时填写" />
+                    <button class="btn" type="button" aria-label="显示或隐藏钉钉签名密钥" onclick="toggleSecret('cfg-generic-secret', this)">显示</button>
+                    <button class="btn" type="button" id="btn-clear-generic-secret" onclick="clearWebhookSecret('generic_webhook_secret')">清除</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-primary" type="submit">保存群通知设置</button>
+              <button class="btn" type="button" id="btn-test-webhook" onclick="testWebhookConnection()">向群里发送测试消息</button>
+            </div>
+            <p id="webhook-test-result" class="test-banner" role="status"></p>
+          </form>
+        </section>
+
+        <section class="panel full-width">
+          <div class="section-head">
+            <div>
+              <h2>团队关注组与三方推送路由</h2>
+              <p class="form-hint">按研发、产品、运营三个角色分别配置关注的提醒级别、专属群 Webhook 与每日简报时间。</p>
+            </div>
+          </div>
+          <div id="role-channels-grid" class="channel-grid">
+            <div class="empty-state">正在读取关注组配置…</div>
+          </div>
+        </section>
+
+        <section class="panel full-width">
+          <div class="section-head">
+            <h2>定时简报</h2>
+            <span id="cfg-brief-badge" class="badge badge-muted">正在读取</span>
+          </div>
+          <p class="form-hint" id="cfg-brief-destination">到点后，简报会发到上面配置的群。</p>
+          <form onsubmit="event.preventDefault(); saveBriefingSettings()">
+            <div class="action-row">
+              <label class="checkbox-label"><input type="checkbox" id="cfg-brief-auto-enabled" /> 自动发送</label>
+              <label class="checkbox-label"><input type="checkbox" id="cfg-brief-auto-relevant" checked /> 只收录与我相关的动态</label>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="cfg-brief-auto-period">发送频率</label>
+                <select id="cfg-brief-auto-period">
+                  <option value="daily">每天</option>
+                  <option value="weekly">每周一</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cfg-brief-auto-time">发送时间（服务器当地时间）</label>
+                <input id="cfg-brief-auto-time" type="time" value="09:30" required />
+              </div>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-primary" type="submit">保存简报设置</button>
+              <button class="btn" type="button" onclick="openBriefingModal()">预览简报</button>
+            </div>
+            <p id="cfg-brief-last" class="form-hint" hidden></p>
+            <p id="briefing-settings-result" class="test-banner" role="status"></p>
+          </form>
+        </section>
+
+        <details class="panel full-width">
+          <summary>高级设置与开发者工具</summary>
+          <form onsubmit="event.preventDefault(); saveGithubToken()">
+            <div class="form-group">
+              <label class="form-label" for="cfg-github-token">GitHub 访问令牌（可选）<span id="cfg-gh-badge" class="form-hint"></span></label>
+              <div class="input-wrap">
+                <input id="cfg-github-token" type="password" autocomplete="new-password" placeholder="留空保留已保存的令牌" />
+                <button class="btn" type="button" aria-label="显示或隐藏 GitHub 访问令牌" onclick="toggleSecret('cfg-github-token', this)">显示</button>
+                <button class="btn" type="button" id="btn-clear-github-token" onclick="clearGithubToken()">清除</button>
+              </div>
+              <p class="form-hint">配置后可以更频繁地检查 GitHub 发布记录。令牌只需公开仓库的读取权限。</p>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-primary" type="submit">保存令牌</button>
+              <button class="btn" type="button" onclick="openDeveloperTools()">开发者工具</button>
+            </div>
+            <p id="github-settings-result" class="test-banner" role="status"></p>
+          </form>
+        </details>
+
+        <details class="panel full-width">
+          <summary>发送记录</summary>
+          <div class="action-row">
+            <button class="btn" type="button" onclick="loadDeliveries().catch(reportError)">刷新记录</button>
+            <button class="btn" type="button" onclick="sendDigest()">发送重要提醒简报</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>提醒</th><th>级别</th><th>发送方式</th><th>结果</th><th>发送时间</th></tr></thead>
+              <tbody id="deliveries-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="tab-l1" class="hidden" aria-labelledby="page-title">
+      <div class="action-row dev-tool-tabs" data-local-only>
+        <button type="button" class="btn" onclick="openSettingsTab()">返回设置</button>
+        <button type="button" class="btn btn-primary" aria-current="page" onclick="openDeveloperTools()">变更测试</button>
+        <button type="button" class="btn" onclick="switchTab('l4')">评测与调参</button>
+      </div>
+      <div class="dual-grid">
+        <section class="panel">
+          <div class="section-head"><h2>变更过滤记录</h2></div>
+          <div id="l1-breakdown" class="action-row section-head"></div>
+          <div class="filter-bar section-head">
+            <label for="chunk-filter">筛选结果</label>
+            <select id="chunk-filter" onchange="loadChunks().catch(reportError)">
+              <option value="ALL">全部变更</option>
+              <option value="PASSED">已保留</option>
+              <option value="FILTERED">已过滤</option>
+            </select>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>来源与位置</th><th>结果</th><th>文本差异度</th><th>变更后摘要</th></tr></thead>
+              <tbody id="chunks-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <h2>输入一段变更现场测试</h2>
+              <p class="form-hint" data-local-only>通过过滤的测试内容会写入动态，并按已配置的规则发送提醒。</p>
+              <p class="form-hint" data-demo-only>即时演练：输入任意新旧文本，现场查看过滤判定、影响分析与原文核对结果，不影响线上演示数据。</p>
+            </div>
+          </div>
+          <div class="action-row section-head">
+            <button type="button" class="btn" onclick="fillPreset('price')">DeepSeek 降价</button>
+            <button type="button" class="btn" onclick="fillPreset('noise')">页脚时间更新（噪音）</button>
+            <button type="button" class="btn" onclick="fillPreset('cluster')">OpenAI 下线通知</button>
+          </div>
+          <div class="form-grid">
+            <label class="form-group"><span class="form-label">来源编号</span><input id="sb-source" value="deepseek-pricing"></label>
+            <label class="form-group"><span class="form-label">厂商</span><input id="sb-vendor" value="DeepSeek"></label>
+            <label class="form-group"><span class="form-label">分类</span>
+              <select id="sb-cat">
+                <option value="llm_vendor">模型厂商</option>
+                <option value="oss_framework">开源框架</option>
+                <option value="ai_product">AI 产品</option>
+              </select>
+            </label>
+            <label class="form-group"><span class="form-label">内容类型</span>
+              <select id="sb-ctype">
+                <option value="pricing_cell">定价表</option>
+                <option value="markdown_block">文本段落</option>
+                <option value="github_release">GitHub 发布记录</option>
+                <option value="github_pr">GitHub 拉取请求</option>
+              </select>
+            </label>
+          </div>
+          <label class="form-group"><span class="form-label">原文位置</span><input id="sb-section" value="Model Pricing &gt; deepseek-reasoner"></label>
+          <label class="form-group"><span class="form-label">旧版本</span><textarea id="sb-before" rows="3">| deepseek-reasoner | $0.55 / 1M | $2.19 / 1M |</textarea></label>
+          <label class="form-group"><span class="form-label">新版本</span><textarea id="sb-after" rows="3">| deepseek-reasoner | $0.28 / 1M (-49% price cut) | $1.10 / 1M (-49.8%) |</textarea></label>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" onclick="submitSandbox(this).catch(reportError)">运行模拟测试</button>
+            <button type="button" class="btn" data-local-only onclick="runCollect('simulate', this)">模拟来源检查</button>
+          </div>
+          <pre id="sandbox-output" class="diagnostic-result" aria-live="polite">点击上方预设或修改文本，即可实时查看过滤结果、三方影响与原文核对详情。</pre>
+        </section>
+      </div>
+    </section>
+
+    <section id="tab-l4" class="stack hidden" aria-labelledby="page-title">
+      <div class="action-row" data-local-only>
+        <button type="button" class="btn" onclick="openSettingsTab()">返回设置</button>
+        <button type="button" class="btn" onclick="openDeveloperTools()">变更测试</button>
+        <button type="button" class="btn btn-primary" aria-current="page" onclick="switchTab('l4')">评测与调参</button>
+      </div>
+      <section class="panel">
+        <div class="section-head">
+          <div><h2>检测效果评测</h2><p class="form-hint" id="policy-banner">正在读取配置…</p></div>
+          <div class="action-row" data-local-only>
+            <button type="button" class="btn" onclick="runEvalNow().catch(reportError)">运行评测</button>
+            <button type="button" class="btn btn-primary" onclick="runFlywheelOptimize().catch(reportError)">根据反馈优化规则</button>
+          </div>
+          <div class="action-row" data-demo-only>
+            <button type="button" class="btn btn-primary" onclick="runGridPreview(this).catch(reportError)">自动对比推荐参数</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="eval-kpis"></div>
+        <div id="flywheel-result"></div>
+      </section>
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h2>不同过滤阈值效果对比</h2>
+            <p class="form-hint">优先保证重要变更 0 漏报，再综合平衡准确度、噪音过滤率与单条分析成本。</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>相似度容忍阈值</th><th>最少变动词数</th><th>噪音过滤率</th><th>漏报数</th><th>查准率</th><th>召回率</th><th>综合 F1</th><th>单条分析成本</th></tr></thead>
+            <tbody id="grid-tbody"><tr><td colspan="8" class="empty-state">点击上方「自动对比推荐参数」实时计算 16 组规则效果。</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    </main>
+  </div>
+
+  <dialog id="briefing-modal" class="modal-card" aria-labelledby="briefing-modal-title" onclick="if(event.target === this) closeBriefingModal()">
+    <div class="modal-head">
+      <div>
+        <h2 id="briefing-modal-title">团队简报</h2>
+        <p class="form-hint" data-local-only>按所选范围生成简报，可复制、下载或发送到群。</p>
+        <p class="form-hint" data-demo-only>按所选范围生成样例简报，可复制或下载。</p>
+      </div>
+      <button class="btn" type="button" onclick="closeBriefingModal()">关闭</button>
+    </div>
+
+    <div class="action-row">
+      <div class="seg-group" id="briefing-period-group" role="group" aria-label="简报范围">
+        <button class="seg-btn active" type="button" data-val="daily" aria-pressed="true" onclick="setBriefingPeriod('daily')">日报</button>
+        <button class="seg-btn" type="button" data-val="weekly" aria-pressed="false" onclick="setBriefingPeriod('weekly')">周报</button>
+        <button class="seg-btn" type="button" data-val="all" aria-pressed="false" onclick="setBriefingPeriod('all')">近期汇总</button>
+      </div>
+      <div class="seg-group" id="briefing-style-group" role="group" aria-label="详略程度">
+        <button class="seg-btn active" type="button" data-val="compact" aria-pressed="true" onclick="setBriefingStyle('compact')">简洁</button>
+        <button class="seg-btn" type="button" data-val="full" aria-pressed="false" onclick="setBriefingStyle('full')">详细</button>
+      </div>
+      <select id="briefing-sev" aria-label="提醒级别" onchange="refreshBriefing()">
+        <option value="ALL">全部级别</option>
+        <option value="P0,P1">紧急和重要</option>
+        <option value="P0">仅紧急</option>
+      </select>
+      <label class="checkbox-label"><input type="checkbox" id="briefing-only-rel" onchange="refreshBriefing()" /> 只看与我相关</label>
+    </div>
+
+    <p id="briefing-meta" class="form-hint" role="status"></p>
+    <textarea id="briefing-markdown" class="briefing-textarea" aria-label="简报内容" spellcheck="false"></textarea>
+
+    <div class="action-row">
+      <button class="btn btn-primary" type="button" id="btn-copy-briefing" onclick="copyBriefingMarkdown()">复制简报</button>
+      <button class="btn" type="button" id="btn-download-briefing" onclick="downloadBriefingMarkdown()">下载简报（.md）</button>
+      <button class="btn" type="button" id="btn-push-briefing" data-local-only onclick="pushBriefingToWebhook()">发送到群</button>
+    </div>
+    <div id="briefing-push-result" class="test-banner" role="status"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script defer src="/static/js/core.js?v=3"></script>
+  <script defer src="/static/js/events.js?v=3"></script>
+  <script defer src="/static/js/devtools.js?v=3"></script>
+  <script defer src="/static/js/sources.js"></script>
+  <script defer src="/static/js/channels.js"></script>
+  <script defer src="/static/js/intel.js?v=3"></script>
+  <script defer src="/static/js/settings.js"></script>
+  <script defer src="/static/js/briefing.js"></script>
+  <script defer src="/static/js/profile.js"></script>
+  <script defer src="/static/js/main.js?v=3"></script>
+</body>
+</html>

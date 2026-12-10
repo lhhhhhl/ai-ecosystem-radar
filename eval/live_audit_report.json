@@ -1,0 +1,400 @@
+{
+  "audited_at": "2026-12-09T08:19:10.417401+00:00",
+  "db_path": "data\\radar_local.db",
+  "summary": {
+    "total_configured_sources": 53,
+    "fetched_sources": 53,
+    "total_snapshots": 124,
+    "unique_snapshot_sources": 49,
+    "first_fetched_at": "2026-12-02T05:15:57.274794+00:00",
+    "last_fetched_at": "2026-12-09T08:19:09.596278+00:00",
+    "http_304_cached_sources": 5,
+    "http_200_direct_sources": 40,
+    "fallback_rss_degraded_sources": 8,
+    "github_atom_degraded_sources": 16,
+    "hard_failing_sources": 8,
+    "silent_empty_spa_sources": 7,
+    "live_events_total": 115,
+    "suspicious_live_events": 8
+  },
+  "failing_sources": [
+    {
+      "id": "aws-bedrock-changelog",
+      "vendor": "AWS Bedrock",
+      "source_type": "rss_feed",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/doc-history.rss",
+      "fallback_url": "",
+      "consecutive_failures": 3,
+      "last_error": "Client error '404 Not Found' for url 'https://docs.aws.amazon.com/bedrock/latest/userguide/doc-history.rss'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404"
+    },
+    {
+      "id": "azure-openai-changelog",
+      "vendor": "Azure OpenAI",
+      "source_type": "markdown_raw",
+      "url": "https://raw.githubusercontent.com/MicrosoftDocs/azure-ai-docs/main/articles/ai-services/openai/whats-new.md",
+      "fallback_url": "",
+      "consecutive_failures": 3,
+      "last_error": "Client error '404 Not Found' for url 'https://raw.githubusercontent.com/MicrosoftDocs/azure-ai-docs/main/articles/ai-services/openai/whats-new.md'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404"
+    },
+    {
+      "id": "deepseek-status",
+      "vendor": "DeepSeek",
+      "source_type": "status_feed",
+      "url": "https://status.deepseek.com/history.atom",
+      "fallback_url": "",
+      "consecutive_failures": 3,
+      "last_error": "EOF occurred in violation of protocol (_ssl.c:1002)"
+    },
+    {
+      "id": "moonshot-kimi-pricing",
+      "vendor": "Moonshot",
+      "source_type": "pricing_table",
+      "url": "https://platform.moonshot.cn/docs/pricing/chat",
+      "fallback_url": "https://github.com/MoonshotAI/Kimi-K2/releases.atom",
+      "consecutive_failures": 1,
+      "last_error": "SPA/JS empty shell detected: HTTP 200 returned 1926 raw bytes but 0 normalized text bytes (requires headless renderer or fallback_url)"
+    },
+    {
+      "id": "perplexity-changelog",
+      "vendor": "Perplexity",
+      "source_type": "html_changelog",
+      "url": "https://docs.perplexity.ai/changelog/changelog",
+      "fallback_url": "https://github.com/pplx-api/docs/commits/main.atom",
+      "consecutive_failures": 6,
+      "last_error": "Client error '404 Not Found' for url 'https://github.com/pplx-api/docs/commits/main.atom'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404"
+    },
+    {
+      "id": "tencent-hunyuan-pricing",
+      "vendor": "Tencent Hunyuan",
+      "source_type": "pricing_table",
+      "url": "https://cloud.tencent.com/document/product/1729/97731",
+      "fallback_url": "https://github.com/Tencent/Hunyuan-Large/releases.atom",
+      "consecutive_failures": 1,
+      "last_error": "SPA/JS empty shell detected: HTTP 200 returned 24554 raw bytes but 0 normalized text bytes (requires headless renderer or fallback_url)"
+    },
+    {
+      "id": "windsurf-changelog",
+      "vendor": "Windsurf",
+      "source_type": "html_changelog",
+      "url": "https://windsurf.com/changelog",
+      "fallback_url": "https://windsurf.com/pricing",
+      "consecutive_failures": 1,
+      "last_error": "SPA/JS empty shell detected: HTTP 200 returned 104949 raw bytes but 0 normalized text bytes (requires headless renderer or fallback_url)"
+    },
+    {
+      "id": "zhipu-bigmodel-pricing",
+      "vendor": "Zhipu AI",
+      "source_type": "pricing_table",
+      "url": "https://open.bigmodel.cn/pricing",
+      "fallback_url": "https://github.com/THUDM/GLM-4/releases.atom",
+      "consecutive_failures": 1,
+      "last_error": "SPA/JS empty shell detected: HTTP 200 returned 5465 raw bytes but 0 normalized text bytes (requires headless renderer or fallback_url)"
+    }
+  ],
+  "fallback_rss_sources": [
+    {
+      "id": "anthropic-changelog",
+      "vendor": "Anthropic",
+      "url": "https://docs.anthropic.com/en/release-notes/api",
+      "fallback_url": "https://github.com/anthropics/anthropic-sdk-python/releases.atom",
+      "last_status": 200
+    },
+    {
+      "id": "anthropic-pricing",
+      "vendor": "Anthropic",
+      "url": "https://docs.anthropic.com/en/docs/about-claude/pricing",
+      "fallback_url": "https://github.com/anthropics/anthropic-sdk-python/releases.atom",
+      "last_status": 200
+    },
+    {
+      "id": "coze-changelog",
+      "vendor": "ByteDance Coze",
+      "url": "https://www.coze.cn/open/docs/guides/changelog",
+      "fallback_url": "https://github.com/coze-dev/coze-studio/releases.atom",
+      "last_status": 304
+    },
+    {
+      "id": "gemini-changelog",
+      "vendor": "Google",
+      "url": "https://ai.google.dev/gemini-api/docs/changelog",
+      "fallback_url": "https://github.com/googleapis/python-genai/releases.atom",
+      "last_status": 200
+    },
+    {
+      "id": "gemini-pricing",
+      "vendor": "Google",
+      "url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "fallback_url": "https://github.com/googleapis/python-genai/releases.atom",
+      "last_status": 200
+    },
+    {
+      "id": "openai-changelog",
+      "vendor": "OpenAI",
+      "url": "https://platform.openai.com/docs/changelog",
+      "fallback_url": "https://github.com/openai/openai-python/releases.atom",
+      "last_status": 200
+    },
+    {
+      "id": "openai-deprecations",
+      "vendor": "OpenAI",
+      "url": "https://platform.openai.com/docs/deprecations",
+      "fallback_url": "https://github.com/openai/openai-python/releases.atom",
+      "last_status": 200
+    },
+    {
+      "id": "volcengine-ark-changelog",
+      "vendor": "Volcengine Ark",
+      "url": "https://www.volcengine.com/docs/82379/1099320",
+      "fallback_url": "https://github.com/volcengine/volcengine-python-sdk/releases.atom",
+      "last_status": 200
+    }
+  ],
+  "github_atom_sources": [
+    {
+      "id": "a2a-spec-releases",
+      "vendor": "Google A2A",
+      "url": "https://api.github.com/repos/a2aproject/A2A/releases",
+      "last_status": 304
+    },
+    {
+      "id": "claude-code-changelog",
+      "vendor": "Anthropic",
+      "url": "https://api.github.com/repos/anthropics/claude-code/releases",
+      "last_status": 200
+    },
+    {
+      "id": "coze-studio-releases",
+      "vendor": "ByteDance Coze",
+      "url": "https://api.github.com/repos/coze-dev/coze-studio/releases",
+      "last_status": 304
+    },
+    {
+      "id": "custom-sgl-project-sglang-42df",
+      "vendor": "sgl-project",
+      "url": "https://api.github.com/repos/sgl-project/sglang/releases",
+      "last_status": 200
+    },
+    {
+      "id": "dify-releases",
+      "vendor": "Dify",
+      "url": "https://api.github.com/repos/langgenius/dify/releases",
+      "last_status": 200
+    },
+    {
+      "id": "fastgpt-releases",
+      "vendor": "FastGPT",
+      "url": "https://api.github.com/repos/labring/FastGPT/releases",
+      "last_status": 200
+    },
+    {
+      "id": "langgraph-releases",
+      "vendor": "LangChain",
+      "url": "https://api.github.com/repos/langchain-ai/langgraph/releases",
+      "last_status": 200
+    },
+    {
+      "id": "litellm-releases",
+      "vendor": "LiteLLM",
+      "url": "https://api.github.com/repos/BerriAI/litellm/releases",
+      "last_status": 200
+    },
+    {
+      "id": "llamacpp-releases",
+      "vendor": "llama.cpp",
+      "url": "https://api.github.com/repos/ggml-org/llama.cpp/releases",
+      "last_status": 200
+    },
+    {
+      "id": "mcp-spec-releases",
+      "vendor": "MCP",
+      "url": "https://api.github.com/repos/modelcontextprotocol/specification/releases",
+      "last_status": 304
+    },
+    {
+      "id": "n8n-releases",
+      "vendor": "n8n",
+      "url": "https://api.github.com/repos/n8n-io/n8n/releases",
+      "last_status": 200
+    },
+    {
+      "id": "ollama-releases",
+      "vendor": "Ollama",
+      "url": "https://api.github.com/repos/ollama/ollama/releases",
+      "last_status": 200
+    },
+    {
+      "id": "openai-agents-sdk-releases",
+      "vendor": "OpenAI",
+      "url": "https://api.github.com/repos/openai/openai-agents-python/releases",
+      "last_status": 200
+    },
+    {
+      "id": "sglang-releases",
+      "vendor": "SGLang",
+      "url": "https://api.github.com/repos/sgl-project/sglang/releases",
+      "last_status": 200
+    },
+    {
+      "id": "vercel-ai-sdk-releases",
+      "vendor": "Vercel",
+      "url": "https://api.github.com/repos/vercel/ai/releases",
+      "last_status": 200
+    },
+    {
+      "id": "vllm-releases",
+      "vendor": "vLLM",
+      "url": "https://api.github.com/repos/vllm-project/vllm/releases",
+      "last_status": 200
+    }
+  ],
+  "silent_empty_shells": [
+    {
+      "source_id": "litellm-regression-issues",
+      "vendor": "LiteLLM",
+      "source_type": "github_regression_issues",
+      "url": "https://api.github.com/repos/BerriAI/litellm/issues?state=open&sort=comments&direction=desc&per_page=8",
+      "max_raw_bytes": 397925,
+      "empty_hits": 2
+    },
+    {
+      "source_id": "windsurf-changelog",
+      "vendor": "Windsurf",
+      "source_type": "html_changelog",
+      "url": "https://windsurf.com/changelog",
+      "max_raw_bytes": 103945,
+      "empty_hits": 2
+    },
+    {
+      "source_id": "vllm-regression-issues",
+      "vendor": "vLLM",
+      "source_type": "github_regression_issues",
+      "url": "https://api.github.com/repos/vllm-project/vllm/issues?state=open&labels=bug&sort=comments&direction=desc&per_page=8",
+      "max_raw_bytes": 101206,
+      "empty_hits": 2
+    },
+    {
+      "source_id": "dify-regression-issues",
+      "vendor": "Dify",
+      "source_type": "github_regression_issues",
+      "url": "https://api.github.com/repos/langgenius/dify/issues?state=open&sort=comments&direction=desc&per_page=8",
+      "max_raw_bytes": 57140,
+      "empty_hits": 2
+    },
+    {
+      "source_id": "zhipu-bigmodel-pricing",
+      "vendor": "Zhipu AI",
+      "source_type": "pricing_table",
+      "url": "https://open.bigmodel.cn/pricing",
+      "max_raw_bytes": 5520,
+      "empty_hits": 1
+    },
+    {
+      "source_id": "moonshot-kimi-pricing",
+      "vendor": "Moonshot",
+      "source_type": "pricing_table",
+      "url": "https://platform.moonshot.cn/docs/pricing/chat",
+      "max_raw_bytes": 3262,
+      "empty_hits": 2
+    },
+    {
+      "source_id": "tencent-hunyuan-pricing",
+      "vendor": "Tencent Hunyuan",
+      "source_type": "pricing_table",
+      "url": "https://cloud.tencent.com/document/product/1729/97731",
+      "max_raw_bytes": 986,
+      "empty_hits": 2
+    }
+  ],
+  "live_chunks_by_decision": [
+    {
+      "l1_decision": "PASSED",
+      "cnt": 139
+    },
+    {
+      "l1_decision": "FILTERED_TYPO",
+      "cnt": 1
+    },
+    {
+      "l1_decision": "FILTERED_SIMHASH",
+      "cnt": 1
+    },
+    {
+      "l1_decision": "FILTERED_BOILERPLATE",
+      "cnt": 1
+    }
+  ],
+  "suspicious_events": [
+    {
+      "event_id": "2c1681e4-983b-4dee-bd5d-523cd275011c",
+      "vendor": "OpenAI",
+      "severity": "P2",
+      "change_type": "product_feature",
+      "title": "OpenAI openai 新能力上线",
+      "summary_excerpt": "OpenAI API Status & Incidents Feed 在「Intermittent errors starting and resuming Codex Cloud tasks (2026-12-07T17:38)」更新：Status: Resolved All affected services are operating normally",
+      "diagnosis": "上游服务状态故障通告被误分类为 P2 product_feature（新能力上线）"
+    },
+    {
+      "event_id": "488bd285-4297-4aae-a8dd-509e5bd5638f",
+      "vendor": "n8n",
+      "severity": "P0",
+      "change_type": "deprecation",
+      "title": "n8n N8N 下线/废弃通知（计划截止 2026-12-02）",
+      "summary_excerpt": "n8n 在「v2 (2026-12-02T08:21)」发布 N8N 废弃通知（计划截止 2026-12-02）：2.50.6 (2026-12-02) Bug Fixes core: Check display value types when resolving active credentials ( #45873 ) ( 4cc14f1 ) core",
+      "diagnosis": "常规版本发布说明因正文偶发提及废弃词，被规则误升级为 P0 紧急下线"
+    },
+    {
+      "event_id": "88b19abe-297c-41c5-9b85-0f5c1b55fa2f",
+      "vendor": "Anthropic",
+      "severity": "P2",
+      "change_type": "product_feature",
+      "title": "Anthropic claude-code 新能力上线",
+      "summary_excerpt": "Claude Code High-Signal Regression Monitor 在「Preflight Checklist - [x] I have searched [existing issues](https://github.com/anthropics/claude-code/issues?q=is%3Aissu」更新：Source: htt",
+      "diagnosis": "模板/导航/货币切换器文案漏过 L1 并被 L2 规则误判为有效信号"
+    },
+    {
+      "event_id": "ebb2e528-ab8f-4e7d-9214-9cad8cd0fa70",
+      "vendor": "Notion",
+      "severity": "P2",
+      "change_type": "product_feature",
+      "title": "Notion notion 新能力上线",
+      "summary_excerpt": "Notion AI Releases & Pricing Changes 在「What’s New」更新：Keep up with the latest releases, improvements, and fixes.",
+      "diagnosis": "模板/导航/货币切换器文案漏过 L1 并被 L2 规则误判为有效信号"
+    },
+    {
+      "event_id": "c86ff62d-14af-4381-8a08-7c04ff205c1b",
+      "vendor": "LiteLLM",
+      "severity": "P0",
+      "change_type": "deprecation",
+      "title": "LiteLLM responses api 下线/废弃通知",
+      "summary_excerpt": "LiteLLM 在「1.108.22 (LTS) (2026-12-02T00:23)」发布 responses api 废弃通知：Tip The lts image tag always points to the latest LTS release. Pull ghcr.io/berriai/litellm:lts to stay on the new",
+      "diagnosis": "常规版本发布说明因正文偶发提及废弃词，被规则误升级为 P0 紧急下线"
+    },
+    {
+      "event_id": "4a7ba88b-67fe-4bb7-9857-d04aa29f13eb",
+      "vendor": "Anthropic",
+      "severity": "P2",
+      "change_type": "product_feature",
+      "title": "Anthropic anthropic 新能力上线",
+      "summary_excerpt": "Anthropic Claude API Status Feed 在「Delays in the arrival of purchased Claude credits (2026-12-02T05:10)」更新：Dec 2 , 05:10 UTC Resolved - The issue affecting purchased credits on cla",
+      "diagnosis": "上游服务状态故障通告被误分类为 P2 product_feature（新能力上线）"
+    },
+    {
+      "event_id": "45e80670-26f5-41b3-b949-706911840115",
+      "vendor": "OpenAI",
+      "severity": "P2",
+      "change_type": "product_feature",
+      "title": "OpenAI openai 新能力上线",
+      "summary_excerpt": "OpenAI API Status & Incidents Feed 在「Elevated errors with ChatGPT conversations (2026-12-02T01:38)」更新：Status: Resolved All affected services are operating normally again. Affected ",
+      "diagnosis": "上游服务状态故障通告被误分类为 P2 product_feature（新能力上线）"
+    },
+    {
+      "event_id": "b1fea13c-2662-4ed5-807d-98d2ac5a0ff3",
+      "vendor": "Mistral",
+      "severity": "P1",
+      "change_type": "pricing",
+      "title": "Mistral mistral 定价与计费调整",
+      "summary_excerpt": "Mistral AI API Pricing & Models 在「Pricing」更新：Pricing USD ($) EUR (€) France Free Your personal AI agent for everyday tasks. Test out Vibe’s capabilities. Access on web and mobile. ",
+      "diagnosis": "模板/导航/货币切换器文案漏过 L1 并被 L2 规则误判为有效信号"
+    }
+  ]
+}

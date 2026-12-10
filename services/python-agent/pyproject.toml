@@ -1,6 +1,6 @@
 [project]
 name = "ai-ecosystem-radar-agent"
-version = "0.2.0"
+version = "0.3.0"
 description = "L2 Semantic Attribution & Temporal Memory + L4 Offline Golden Evaluation Suite for AI Ecosystem Radar"
 requires-python = ">=3.11"
 dependencies = [
@@ -25,6 +25,7 @@ radar-gateway = "radar_agent.gateway.server:main"
 radar-eval = "radar_agent.l4.evaluator:main"
 radar-mcp = "radar_agent.mcp.server:main"
 radar-audit = "radar_agent.mcp.cli:main"
+radar-digest = "radar_agent.automation.digest_runner:main"
 
 [build-system]
 requires = ["hatchling"]

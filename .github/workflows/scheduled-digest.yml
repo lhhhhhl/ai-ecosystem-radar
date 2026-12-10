@@ -1,0 +1,101 @@
+name: Zero-Server Daily AI Radar Digest
+
+on:
+  schedule:
+    # 每天 01:00 UTC（北京时间 09:00）自动抓取并生成简报
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      period:
+        description: "简报时间范围（daily / weekly / all）"
+        required: false
+        default: "daily"
+        type: choice
+        options:
+          - daily
+          - weekly
+          - all
+      only_relevant:
+        description: "仅保留命中 configs/radar_watch.yaml 关注栈的动态"
+        required: false
+        default: false
+        type: boolean
+      offline:
+        description: "跳过外网实时抓取，仅基于缓存与样例快速试跑"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  daily-digest:
+    name: Collect & Publish Daily Briefing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: services/python-agent/src
+      # 可选：在仓库 Settings -> Secrets and variables -> Actions 中按需填入，不填也能免费运行
+      LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_LIGHT_MODEL: ${{ secrets.LLM_LIGHT_MODEL }}
+      LLM_STRONG_MODEL: ${{ secrets.LLM_STRONG_MODEL }}
+      FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+      FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+      GENERIC_WEBHOOK_URL: ${{ secrets.GENERIC_WEBHOOK_URL }}
+      GENERIC_WEBHOOK_SECRET: ${{ secrets.GENERIC_WEBHOOK_SECRET }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      SMTP_TO: ${{ secrets.SMTP_TO }}
+      GITHUB_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: services/python-agent/pyproject.toml
+
+      - name: Install dependencies
+        run: python -m pip install -e "./services/python-agent"
+
+      - name: Restore historical snapshot DB cache
+        uses: actions/cache@v4
+        with:
+          path: data/radar_actions.db
+          key: radar-db-${{ github.run_id }}
+          restore-keys: |
+            radar-db-
+
+      - name: Run zero-server digest & optional push
+        run: |
+          ARGS=(
+            --config configs/radar_watch.yaml
+            --db data/radar_actions.db
+            --out-dir dist/digest
+            --send
+          )
+          if [ -n "${{ inputs.period }}" ]; then
+            ARGS+=(--period "${{ inputs.period }}")
+          fi
+          if [ "${{ inputs.only_relevant }}" = "true" ]; then
+            ARGS+=(--only-relevant)
+          fi
+          if [ "${{ inputs.offline }}" = "true" ]; then
+            ARGS+=(--offline)
+          fi
+          python -m radar_agent.automation.digest_runner "${ARGS[@]}"
+
+      - name: Upload Markdown & standalone HTML digest
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-radar-digest-${{ github.run_number }}
+          path: dist/digest/
+          retention-days: 14

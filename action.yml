@@ -1,0 +1,126 @@
+name: "AI Ecosystem Radar — Repo Model & SDK Risk Audit"
+description: "Scan any repository for deprecated LLM model IDs, breaking AI SDK pins, and monthly API cost savings."
+author: "AI Ecosystem Radar"
+branding:
+  icon: "radio"
+  color: "green"
+
+inputs:
+  repo-path:
+    description: "Directory inside the workspace to scan (default: .)"
+    required: false
+    default: "."
+  in-mtok:
+    description: "Estimated monthly input tokens in millions for cost comparison"
+    required: false
+    default: "200"
+  out-mtok:
+    description: "Estimated monthly output tokens in millions for cost comparison"
+    required: false
+    default: "50"
+  cache-hit:
+    description: "Prompt cache hit ratio (0.0 to 0.95)"
+    required: false
+    default: "0.3"
+  exclude-tests:
+    description: "Exclude test and fixture directories from scan"
+    required: false
+    default: "true"
+  fail-on-critical:
+    description: "Fail the workflow step if deprecated/shutdown models are found in non-test code"
+    required: false
+    default: "false"
+  write-summary:
+    description: "Write the Markdown audit report into the GitHub Actions Job Summary"
+    required: false
+    default: "true"
+  create-issue:
+    description: "Create or update a deduplicated GitHub Issue when critical deprecated models are found (requires issues: write)"
+    required: false
+    default: "false"
+  github-token:
+    description: "GitHub token used when create-issue is enabled"
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  overall-risk:
+    description: "Overall audit risk level (CRITICAL, WARNING, or OK)"
+    value: ${{ steps.audit.outputs.overall_risk }}
+  critical-count:
+    description: "Total number of deprecated/shutdown models detected"
+    value: ${{ steps.audit.outputs.critical_count }}
+  prod-critical-count:
+    description: "Number of deprecated/shutdown models found in non-test code"
+    value: ${{ steps.audit.outputs.prod_critical_count }}
+  max-monthly-savings-usd:
+    description: "Estimated maximum monthly savings (USD) by switching to a same-tier alternative"
+    value: ${{ steps.audit.outputs.max_monthly_savings_usd }}
+  report-path:
+    description: "Path to the generated Markdown audit report"
+    value: ${{ steps.audit.outputs.report_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install AI Ecosystem Radar
+      shell: bash
+      run: python -m pip install --quiet --no-cache-dir "${{ github.action_path }}/services/python-agent"
+
+    - name: Run repository model & SDK risk audit
+      id: audit
+      shell: bash
+      env:
+        LLM_API_KEY: ""
+      run: |
+        ARGS=(
+          "${{ inputs.repo-path }}"
+          --db "/tmp/radar_action_audit.db"
+          --in-mtok "${{ inputs.in-mtok }}"
+          --out-mtok "${{ inputs.out-mtok }}"
+          --cache-hit "${{ inputs.cache-hit }}"
+          --markdown-out "/tmp/radar-audit-report.md"
+          --json-out "/tmp/radar-audit-report.json"
+        )
+        if [ "${{ inputs.exclude-tests }}" = "true" ]; then
+          ARGS+=(--exclude-tests)
+        fi
+        if [ "${{ inputs.write-summary }}" = "true" ]; then
+          ARGS+=(--write-step-summary)
+        fi
+        if [ "${{ inputs.fail-on-critical }}" = "true" ]; then
+          ARGS+=(--fail-on-critical)
+        fi
+        set +e
+        radar-audit "${ARGS[@]}"
+        RC=$?
+        set -e
+        echo "audit_rc=$RC" >> "$GITHUB_OUTPUT"
+        if [ "$RC" -ne 0 ] && [ "${{ inputs.create-issue }}" != "true" ]; then
+          exit "$RC"
+        fi
+
+    - name: Create or update GitHub Issue on critical risk
+      if: ${{ inputs.create-issue == 'true' && steps.audit.outputs.prod_critical_count != '0' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        TITLE="[AI Ecosystem Radar] 检测到即将下线的旧模型依赖"
+        EXISTING=$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')
+        if [ -n "$EXISTING" ]; then
+          gh issue edit "$EXISTING" --body-file /tmp/radar-audit-report.md
+          echo "Updated existing issue #$EXISTING"
+        else
+          gh issue create --title "$TITLE" --body-file /tmp/radar-audit-report.md
+        fi
+
+    - name: Enforce critical failure gate
+      if: ${{ inputs.fail-on-critical == 'true' && steps.audit.outputs.audit_rc != '0' }}
+      shell: bash
+      run: exit "${{ steps.audit.outputs.audit_rc }}"

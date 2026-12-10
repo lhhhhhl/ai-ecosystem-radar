@@ -1,5 +1,22 @@
 # 更新日志（Changelog）
 
+## [v0.3.0] - 2026-12-10
+
+### 新增功能
+- **零服务器「Fork 即用」定时简报模式**：
+  - 新增 [configs/radar_watch.yaml](configs/radar_watch.yaml) 极简关注栈配置（Fork 用户修改模型/框架与月用量即可生效）；
+  - 新增 `radar_agent.automation.digest_runner`（命令行入口 `radar-digest`），支持定时采集、自动输出 Markdown 简报 + 零外部依赖单文件 HTML 日报（可直接发布 GitHub Pages）+ 结构化 `summary.json`，自动写入 `$GITHUB_STEP_SUMMARY` 并在配置了飞书/钉钉/邮件 Secret 时自动推送；
+  - 新增 [.github/workflows/scheduled-digest.yml](.github/workflows/scheduled-digest.yml)，利用 `actions/cache` 跨天持久化 SQLite 快照，无需买服务器即可每天北京时间 09:00 自动运行。
+- **可复用 GitHub Action（仓库 AI 模型与依赖自动巡检）**：
+  - 根目录新增 [action.yml](action.yml)（Composite Action），其他开发者用 4 行 YAML 即可接入 `lhhhhhl/ai-ecosystem-radar@v0.3.0`；
+  - 支持将体检报告写入 Job Summary、配置 `fail-on-critical` 卡住含下线旧模型的 PR，以及开启 `create-issue` 在检出高危下线模型时自动创建或更新去重 GitHub Issue；
+  - 增强 `radar-audit` CLI，新增 `--markdown-out`、`--json-out`、`--write-step-summary` 与 `--github-output` 指标导出参数。
+
+### 质量与测试
+- 新增 `tests/test_v03_automation.py`，覆盖关注栈配置加载、零服务器简报 Markdown/HTML/JSON/StepSummary 产出、`radar-audit` Actions 输出格式及 YAML 合法性校验，总自动化测试增至 **40 项**。
+
+---
+
 ## [v0.2.0] - 2026-12-10
 
 ### 新增功能

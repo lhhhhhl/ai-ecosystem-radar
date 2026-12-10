@@ -10,8 +10,9 @@
 [![Live Demo](https://img.shields.io/badge/在线体验-免登录直接试玩-226247?style=for-the-badge&logo=vercel&logoColor=d7f67c)](https://www.modelscope.cn/studios/huilinlv/ai-ecosystem-radar)
 [![CI](https://github.com/lhhhhhl/ai-ecosystem-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/lhhhhhl/ai-ecosystem-radar/actions/workflows/ci.yml)
 [![MCP Server](https://img.shields.io/badge/MCP%20Server-6%20Tools%20%7C%20Cursor%20%26%20Claude-1f6f54)](CHANGELOG.md)
+[![GitHub Action](https://img.shields.io/badge/GitHub%20Action-Fork%20%E5%8D%B3%E7%94%A8%20%7C%20CI%20%E5%B7%A1%E6%A3%80-24292F?logo=githubactions&logoColor=white)](action.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/自动化测试-37%20项通过-2EA44F?logo=pytest&logoColor=white)](services/python-agent/tests)
+[![Tests](https://img.shields.io/badge/自动化测试-40%20项通过-2EA44F?logo=pytest&logoColor=white)](services/python-agent/tests)
 [![Real-LLM Eval](https://img.shields.io/badge/真实模型评测-127%20样本%20%7C%200%20例编造-05998B)](BENCHMARK.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -19,7 +20,7 @@
   <a href="https://www.modelscope.cn/studios/huilinlv/ai-ecosystem-radar"><strong>🚀 在线体验</strong></a> ·
   <a href="#-界面预览">🖼️ 界面预览</a> ·
   <a href="#-mcp-接入与代码库体检v020-新增">🔌 MCP &amp; 代码体检</a> ·
-  <a href="#-核心做法">✨ 怎么做的</a> ·
+  <a href="#-零服务器-fork-即用与-github-action-巡检v030-新增">🤖 Fork 即用 &amp; Action</a> ·
   <a href="#-真实模型对比测试">📊 对比实测</a> ·
   <a href="#-抓外网踩过的真坑">🛠️ 真实踩坑</a> ·
   <a href="#-本地运行">⚡ 本地运行</a>
@@ -48,7 +49,7 @@
 | **贵模型调用减少** | **`-64.55%`**（从 `189` 次降到 `67` 次，总花费 **`-14.59%`**） | 阿里云百炼 `qwen-flash` + `qwen4-max` 四组实测 ([BENCHMARK.md](BENCHMARK.md)) |
 | **本地规则拦掉的噪音** | **`81.0%`**（标准题集 **`88.5%`**），重要更新 **`0` 漏报** | 127 条样本实测，拦截阶段不花 Token ([eval/ablation_report.json](eval/ablation_report.json)) |
 | **识别准确度与防编造** | **F1 `98.57%`** · 召回 **`100%`** · 分级 **`100%`** · **`0` 例编造** | 价格、下线日期、版本号全部对照原文核查 |
-| **真实外网抓取与测试** | 覆盖 **`169`** 个信源 · **`37/37`** 项测试通过 · 揪出并修复 **`7`** 个空壳页面 | 连续 7 天实抓 53 个外网网站记录 ([docs/LIVE_BAD_CASES.md](docs/LIVE_BAD_CASES.md)) |
+| **真实外网抓取与测试** | 覆盖 **`169`** 个信源 · **`40/40`** 项测试通过 · 揪出并修复 **`7`** 个空壳页面 | 连续 7 天实抓 53 个外网网站记录 ([docs/LIVE_BAD_CASES.md](docs/LIVE_BAD_CASES.md)) |
 
 ---
 
@@ -118,6 +119,45 @@ radar-audit . --fail-on-critical
 | `get_recent_ecosystem_events` | 按紧急级别、分类或关键词检索最新调价、下线和破坏性更新 |
 | `ask_radar_kb` | 用自然语言查模型价格、历史变动和公告，返回带原文引用的回答 |
 | `verify_fact_grounding` | 对照原文核查总结里的价格、日期和版本号，防止模型编造 |
+
+---
+
+## 🤖 零服务器 Fork 即用与 GitHub Action 巡检（v0.3.0 新增）
+
+不想买服务器、也不想自己维护 Docker？`v0.3.0` 提供两种直接依托 GitHub Actions 的免费用法：
+
+### 1. Fork 本仓库，30 秒免费开启每日定时简报
+1. 点击右上角 **Fork** 本仓库到你的账号；
+2. 按自己团队在用的模型修改 [configs/radar_watch.yaml](configs/radar_watch.yaml)（选厂商、模型和月用量）；
+3. （可选）在仓库 `Settings → Secrets and variables → Actions` 填入 `FEISHU_WEBHOOK_URL`（或钉钉/邮件和可选的 `LLM_API_KEY`）；
+4. 到仓库 **Actions** 页启用 **`Zero-Server Daily AI Radar Digest`**（[.github/workflows/scheduled-digest.yml](.github/workflows/scheduled-digest.yml)）：每天北京时间 09:00 自动抓取、缓存历史快照做跨天对比、输出 Markdown + 单文件 HTML 日报并自动推送。
+
+### 2. 在你自己的项目里接入「AI 依赖巡检 GitHub Action」
+把下面几行加到任意项目的 `.github/workflows/ai-audit.yml` 里，每次提 PR 或每周定时自动扫仓库里的旧模型和 AI 依赖，发现即将下线的模型时直接把体检表写进 Job Summary、卡住 CI，或自动创建/更新一条防重复的 GitHub Issue（定义见 [action.yml](action.yml)）：
+
+```yaml
+name: Weekly AI Model & SDK Audit
+on:
+  schedule:
+    - cron: "0 2 * * 1"   # 每周一上午 10:00（北京时间）巡检一次
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write           # 仅开启 create-issue 时需要
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lhhhhhl/ai-ecosystem-radar@v0.3.0
+        with:
+          repo-path: "."
+          exclude-tests: "true"
+          fail-on-critical: "false"
+          create-issue: "true"
+```
 
 ---
 
@@ -217,7 +257,7 @@ flowchart TD
 | **数据库与队列** | 本地/演示用 SQLite（免配置）；Docker 部署用 PostgreSQL 16 + Redis 7 |
 | **大模型与评测** | OpenAI 兼容接口（已测阿里云百炼 Qwen / DeepSeek）+ 本地规则兜底 + 原文事实核查 |
 | **前端页面** | 原生 HTML5 / CSS3 / JS（无构建步骤，打开即跑） |
-| **测试与部署** | GitHub Actions 自动测试、Pytest（37 项测试）、Docker Compose、BeautifulSoup4 |
+| **测试与部署** | GitHub Actions 自动测试与 Composite Action、Pytest（40 项测试）、Docker Compose、BeautifulSoup4 |
 
 ---
 
@@ -252,8 +292,11 @@ docker compose up -d --build
 ### 运行测试与复现对比实验
 
 ```bash
-# 跑完 37 项单元和接口测试（含 MCP 与代码库扫描）
+# 跑完 40 项单元和接口测试（含 MCP、代码库扫描与定时简报）
 PYTHONPATH=services/python-agent/src python -m pytest services/python-agent/tests -v
+
+# 离线试跑一次零服务器定时简报（输出 Markdown + 单文件 HTML 到 dist/digest/）
+PYTHONPATH=services/python-agent/src python -m radar_agent.automation.digest_runner --offline --out-dir dist/digest
 
 # 体检当前代码库的模型下线与费用风险
 PYTHONPATH=services/python-agent/src python -m radar_agent.mcp.cli .
@@ -272,10 +315,14 @@ PYTHONPATH=services/python-agent/src python -m radar_agent.l4.ablation --dry-run
 
 ```text
 ai-ecosystem-radar/
-├── .github/workflows/ci.yml        # GitHub Actions 自动测试配置
+├── .github/workflows/
+│   ├── ci.yml                      # GitHub Actions 自动测试与评测配置
+│   └── scheduled-digest.yml        # v0.3.0 Fork 即用零服务器每日定时简报工作流
+├── action.yml                      # v0.3.0 可复用 GitHub Action（仓库旧模型巡检与自动提 Issue）
 ├── configs/
 │   ├── sources.yaml                # 52 个默认开启的监控源
-│   └── source_packs.yaml           # 8 个按方向拆的扩展源包（合计 169 个不重复信源）
+│   ├── source_packs.yaml           # 8 个按方向拆的扩展源包（合计 169 个不重复信源）
+│   └── radar_watch.yaml            # Fork 用户关注栈与定时简报配置
 ├── docs/
 │   ├── assets/                     # README 封面图、对比实测图和分享封面
 │   ├── screenshots/                # 界面运行截图
@@ -287,16 +334,17 @@ ai-ecosystem-radar/
 ├── infra/postgres/init.sql         # PostgreSQL 建表脚本
 ├── services/python-agent/
 │   ├── src/radar_agent/
+│   │   ├── automation/             # v0.3.0 零服务器定时简报与单文件 HTML 日报生成
 │   │   ├── gateway/                # 网页抓取、费用试算、推送通知、API 网关与前端页面
 │   │   ├── l1_mirror/              # 本地规则过滤、表格对比与 SimHash 去重
 │   │   ├── l2/                     # 大小模型路由、72 小时合并重复消息与历史记录
 │   │   ├── l4/                     # 离线评测、原文数字核查、调参与对比脚本
 │   │   ├── mcp/                    # v0.2.0 MCP stdio 服务端、代码库模型扫描与 radar-audit CLI
 │   │   └── models/                 # 数据结构定义
-│   └── tests/                      # 37 项单元、接口与 MCP 协议测试
+│   └── tests/                      # 40 项单元、接口、MCP 与自动化测试
 ├── app.py                          # 魔搭创空间启动入口
 ├── BENCHMARK.md                    # 4 组真实大模型对比报告
-├── CHANGELOG.md                    # 版本更新日志（v0.1.0 ~ v0.2.0）
+├── CHANGELOG.md                    # 版本更新日志（v0.1.0 ~ v0.3.0）
 ├── docker-compose.yml              # Docker 一键编排
 ├── Dockerfile                      # 公开演示镜像
 ├── LICENSE                         # MIT 协议

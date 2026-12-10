@@ -1,0 +1,31 @@
+# Fork 本仓库后，直接按团队实际在用的模型和框架修改此文件即可，无需买服务器。
+# 开启 GitHub Actions 定时任务后，每天早上会自动生成简报并推送到配置的飞书 / 钉钉 / 邮件。
+
+profile:
+  vendors:
+    - OpenAI
+    - Anthropic
+    - DeepSeek
+    - Aliyun Bailian
+    - Google
+    - vLLM
+  models:
+    - deepseek-chat
+    - gpt-4o
+    - gpt-4.1
+    - claude-3.5-sonnet
+    - qwen-plus
+  frameworks:
+    - vLLM
+    - LangGraph
+    - LiteLLM
+    - MCP
+  monthly_input_mtok: 200
+  monthly_output_mtok: 50
+  cache_hit_ratio: 0.30
+
+digest:
+  period: daily          # daily（日报）| weekly（周报）| all（全量）
+  style: compact         # compact（精简版，适合群推送）| full（完整版）
+  only_relevant: false   # true = 仅推送命中上述关注栈的动态
+  max_sources: 25        # 单次定时任务抓取信源上限（兼顾速度与免费 Actions 额度）

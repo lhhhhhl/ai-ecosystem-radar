@@ -8,6 +8,7 @@ on:
       - .github/workflows/scheduled-digest.yml
       - services/python-agent/src/radar_agent/automation/digest_runner.py
       - services/python-agent/src/radar_agent/gateway/render.py
+      - services/python-agent/src/radar_agent/automation/export_library.py
   schedule:
     # 每天 01:00 UTC（北京时间 09:00）自动抓取并生成简报
     - cron: "0 1 * * *"
@@ -111,6 +112,10 @@ jobs:
             ARGS+=(--offline)
           fi
           python -m radar_agent.automation.digest_runner "${ARGS[@]}"
+
+      - name: Export public source text for the desktop library
+        if: ${{ !inputs.offline }}
+        run: python -m radar_agent.automation.export_library
 
       - name: Upload Markdown & standalone HTML digest
         uses: actions/upload-artifact@v4

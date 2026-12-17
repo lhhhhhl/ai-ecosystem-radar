@@ -3,9 +3,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 import yaml
 
 from radar_agent.automation.digest_runner import load_watch_config, run_scheduled_digest
+from radar_agent.gateway.service import RadarGatewayEngine
+from radar_agent.gateway.store import LocalSQLiteStore
 from radar_agent.mcp.cli import main as audit_cli_main
 
 
@@ -55,6 +58,39 @@ def test_watch_config_and_zero_server_digest_outputs(tmp_path: Path, monkeypatch
 
     parsed_summary = json.loads(json_path.read_text(encoding="utf-8"))
     assert parsed_summary["total_events"] == result["total_events"]
+
+
+def test_live_digest_filters_before_limit_and_reports_real_counts(tmp_path, monkeypatch):
+    original = LocalSQLiteStore.list_sources
+
+    def sources(store):
+        first, second, third, *_ = original(store)
+        return [dict(first, enabled=False), dict(second, enabled=True), dict(third, enabled=True)]
+
+    def collect(engine, mode, source_ids):
+        assert mode == "live" and source_ids == [original(engine.store)[1]["id"]]
+        assert not engine.store.list_events()  # never seed demo signals on a live run
+        return dict(mode=mode, sources_checked=1, failures=0, new_events_created=2)
+
+    monkeypatch.setattr(LocalSQLiteStore, "list_sources", sources)
+    monkeypatch.setattr(RadarGatewayEngine, "run_collection", collect)
+    run_scheduled_digest(db_path=tmp_path / "live.db", out_dir=tmp_path, max_sources=1,
+                         step_summary_path=tmp_path / "summary.md")
+    html = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert "检查 <code>1</code>" in html and "新增信号 <code>2</code>" in html
+    assert "成功 1 个" in (tmp_path / "summary.md").read_text(encoding="utf-8")
+
+
+def test_live_digest_cannot_silently_succeed_without_sources(tmp_path, monkeypatch):
+    def failed(engine, mode, source_ids):
+        return dict(mode=mode, sources_checked=len(source_ids), failures=len(source_ids), new_events_created=0)
+
+    monkeypatch.setattr(RadarGatewayEngine, "run_collection", failed)
+    with pytest.raises(RuntimeError, match="No sources collected"):
+        run_scheduled_digest(db_path=tmp_path / "live.db", out_dir=tmp_path)
+    monkeypatch.setattr(LocalSQLiteStore, "list_sources", lambda store: [])
+    with pytest.raises(RuntimeError, match="No enabled sources"):
+        run_scheduled_digest(db_path=tmp_path / "empty.db", out_dir=tmp_path)
 
 
 def test_audit_cli_github_actions_outputs_and_markdown_export(tmp_path: Path, monkeypatch, capsys) -> None:

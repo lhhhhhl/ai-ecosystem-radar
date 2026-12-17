@@ -114,8 +114,9 @@ def _render_standalone_html(
     if collection:
         collect_note = (
             f"本次抓取模式：<code>{html.escape(str(collection.get('mode', 'live')))}</code> · "
-            f"处理源 <code>{int(collection.get('sources_processed', 0))}</code> 个 · "
-            f"新增信号 <code>{int(collection.get('events_created', 0))}</code> 条"
+            f"检查 <code>{collection['sources_checked']}</code> 个来源 · "
+            f"失败 <code>{collection['failures']}</code> 个 · "
+            f"新增信号 <code>{collection['new_events_created']}</code> 条"
         )
     else:
         collect_note = "离线快照模式（跳过外网抓取）"
@@ -217,25 +218,39 @@ def run_scheduled_digest(
         if only_relevant is not None
         else bool(digest_cfg.get("only_relevant", False))
     )
-    eff_max_sources = int(max_sources or digest_cfg.get("max_sources") or 25)
+    eff_max_sources = int(max_sources if max_sources is not None else digest_cfg.get("max_sources", 25))
+    if not offline and eff_max_sources <= 0:
+        raise ValueError("max_sources must be positive")
 
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
 
+    # The gateway also seeds example history, independently of the demo cards.
+    # Only clear it in a newly created live database, never a user's existing DB.
+    fresh_live_db = not offline and not Path(db_path).exists()
     engine = RadarGatewayEngine(
         db_path=Path(db_path),
-        bootstrap=True,
+        bootstrap=offline,
         enable_scheduler_thread=False,
         demo_mode=False,
     )
     try:
+        if fresh_live_db:
+            engine.purge_demo_data()
         if profile_cfg:
+            if "entities" not in profile_cfg and ("models" in profile_cfg or "frameworks" in profile_cfg):
+                profile_cfg["entities"] = (profile_cfg.get("models") or []) + (profile_cfg.get("frameworks") or [])
             engine.update_stack_profile(profile_cfg)
 
         collection_res: dict[str, Any] | None = None
         if not offline:
-            sources = [s["id"] for s in engine.store.list_sources(enabled_only=True)][:eff_max_sources]
+            sources = [s["id"] for s in engine.store.list_sources() if s["enabled"]][:eff_max_sources]
+            if not sources:
+                raise RuntimeError("No enabled sources for the daily digest")
             collection_res = engine.run_collection(mode="live", source_ids=sources)
+            checked, failed = collection_res["sources_checked"], collection_res["failures"]
+            if not checked or failed >= checked:
+                raise RuntimeError(f"No sources collected successfully ({failed}/{checked} failed)")
 
         briefing = engine.generate_briefing(
             only_relevant=eff_only_rel,
@@ -300,6 +315,12 @@ def run_scheduled_digest(
         summary_target = step_summary_path or os.getenv("GITHUB_STEP_SUMMARY")
         if summary_target:
             with Path(summary_target).open("a", encoding="utf-8") as fh:
+                if collection_res:
+                    fh.write(f"本次检查 {checked} 个来源，成功 {checked - failed} 个，失败 {failed} 个，"
+                             f"新增 {collection_res['new_events_created']} 条动态。\n\n")
+                    if collection_res.get("errors"):
+                        ids = "、".join(e["source_id"] for e in collection_res["errors"])
+                        fh.write(f"未能读取的来源为 {ids}。\n\n")
                 fh.write(briefing["markdown"] + "\n\n")
 
         return summary

@@ -1,6 +1,12 @@
 name: Zero-Server Daily AI Radar Digest
 
 on:
+  # Verify the deployed collector immediately, without sending messages or calling a model.
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/scheduled-digest.yml
+      - services/python-agent/src/radar_agent/automation/digest_runner.py
   schedule:
     # 每天 01:00 UTC（北京时间 09:00）自动抓取并生成简报
     - cron: "0 1 * * *"
@@ -29,6 +35,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: radar-daily-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   daily-digest:
     name: Collect & Publish Daily Briefing
@@ -36,21 +46,7 @@ jobs:
     timeout-minutes: 15
     env:
       PYTHONPATH: services/python-agent/src
-      # 可选：在仓库 Settings -> Secrets and variables -> Actions 中按需填入，不填也能免费运行
-      LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
-      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-      LLM_LIGHT_MODEL: ${{ secrets.LLM_LIGHT_MODEL }}
-      LLM_STRONG_MODEL: ${{ secrets.LLM_STRONG_MODEL }}
-      FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
-      FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
-      GENERIC_WEBHOOK_URL: ${{ secrets.GENERIC_WEBHOOK_URL }}
-      GENERIC_WEBHOOK_SECRET: ${{ secrets.GENERIC_WEBHOOK_SECRET }}
-      SMTP_HOST: ${{ secrets.SMTP_HOST }}
-      SMTP_PORT: ${{ secrets.SMTP_PORT }}
-      SMTP_USER: ${{ secrets.SMTP_USER }}
-      SMTP_PASS: ${{ secrets.SMTP_PASS }}
-      SMTP_TO: ${{ secrets.SMTP_TO }}
-      GITHUB_TOKEN: ${{ github.token }}
+      TZ: Asia/Shanghai
 
     steps:
       - name: Checkout repository
@@ -67,21 +63,39 @@ jobs:
         run: python -m pip install -e "./services/python-agent"
 
       - name: Restore historical snapshot DB cache
+        if: ${{ !inputs.offline }}
         uses: actions/cache@v4
         with:
           path: data/radar_actions.db
-          key: radar-db-${{ github.run_id }}
+          key: radar-live-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            radar-db-
+            radar-live-v1-
 
       - name: Run zero-server digest & optional push
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_API_KEY: ${{ github.event_name != 'push' && !inputs.offline && secrets.LLM_API_KEY || '' }}
+          LLM_LIGHT_MODEL: ${{ secrets.LLM_LIGHT_MODEL }}
+          LLM_STRONG_MODEL: ${{ secrets.LLM_STRONG_MODEL }}
+          FEISHU_WEBHOOK_URL: ${{ github.event_name != 'push' && !inputs.offline && secrets.FEISHU_WEBHOOK_URL || '' }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+          GENERIC_WEBHOOK_URL: ${{ github.event_name != 'push' && !inputs.offline && secrets.GENERIC_WEBHOOK_URL || '' }}
+          GENERIC_WEBHOOK_SECRET: ${{ secrets.GENERIC_WEBHOOK_SECRET }}
+          SMTP_HOST: ${{ github.event_name != 'push' && !inputs.offline && secrets.SMTP_HOST || '' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_TO: ${{ secrets.SMTP_TO }}
         run: |
           ARGS=(
             --config configs/radar_watch.yaml
             --db data/radar_actions.db
             --out-dir dist/digest
-            --send
           )
+          if [ "${{ github.event_name }}" != "push" ] && [ "${{ inputs.offline }}" != "true" ]; then
+            ARGS+=(--send)
+          fi
           if [ -n "${{ inputs.period }}" ]; then
             ARGS+=(--period "${{ inputs.period }}")
           fi
@@ -98,4 +112,5 @@ jobs:
         with:
           name: ai-radar-digest-${{ github.run_number }}
           path: dist/digest/
+          if-no-files-found: error
           retention-days: 14

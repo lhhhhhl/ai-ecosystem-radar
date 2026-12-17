@@ -1009,6 +1009,16 @@ class LocalL0L1Collector:
                             raw_text = rresp.text
                             md = raw_text[:20000]
                             fetch_mode = "reader_proxy"
+                    elif (not md.strip() and src["source_type"] == "pricing_table"
+                          and primary_url.startswith("https://")
+                          and any(s.get("headless_fallback") and s["url"] == primary_url for s in self.sources)):
+                        # Only built-in pricing pages may launch an isolated browser.
+                        from radar_agent.gateway.render import render_public_page
+                        raw_text = render_public_page(primary_url, "table tbody tr td:visible", self.timeout_s)
+                        md = _html_to_normalized_markdown(raw_text, src.get("noise_selectors", []))
+                        if not any(line.startswith("| ") and re.search(r"\d", line) for line in md.splitlines()):
+                            raise ValueError("No numeric price rows after rendering")
+                        fetch_mode = "headless"
             except Exception as exc:
                 primary_exc = exc
                 if is_github_rel and src.get("repo"):

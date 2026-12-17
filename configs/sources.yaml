@@ -162,7 +162,7 @@ sources:
     category: llm_vendor
     tier: 1
     source_type: pricing_table
-    url: https://cloud.tencent.com/document/product/1729/97731
+    url: https://cloud.tencent.com/document/product/1823/130055
     poll_interval_minutes: 120
     headless_fallback: true
     noise_selectors: ["header", "footer", ".tea-nav"]

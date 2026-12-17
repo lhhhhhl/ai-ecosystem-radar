@@ -62,6 +62,10 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -e "./services/python-agent"
 
+      - name: Enable Chrome for JavaScript pricing pages
+        if: ${{ !inputs.offline }}
+        run: python -m pip install "playwright>=1.49,<2"
+
       - name: Restore historical snapshot DB cache
         if: ${{ !inputs.offline }}
         uses: actions/cache@v4

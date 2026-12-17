@@ -171,6 +171,9 @@ def _looks_like_js_challenge(raw_html: str, parsed_md: str) -> bool:
 
 def _html_to_normalized_markdown(raw_html: str, noise_selectors: list[str]) -> str:
     soup = BeautifulSoup(raw_html, "html.parser")
+    # Some public docs include a complete Markdown version for non-JS clients.
+    if (pre := soup.select_one("noscript > pre")) and re.search(r"(?m)^# ", pre.get_text()):
+        return _public_markdown(pre.get_text())
     for tag_name in ("script", "style", "noscript", "svg"):
         for el in soup.find_all(tag_name):
             el.decompose()
@@ -181,8 +184,14 @@ def _html_to_normalized_markdown(raw_html: str, noise_selectors: list[str]) -> s
         except Exception:
             pass
 
+    # Prefer the article to site navigation. Some docs serve Markdown inside a single pre.
+    soup = soup.select_one(".doc-article-content, [itemprop=articleBody]") or soup.find("main") or soup
+    if not soup.find(["h1", "h2", "p", "table"]) and (pre := soup.find("pre")):
+        return _public_markdown(pre.get_text())
     lines: list[str] = []
-    for node in soup.find_all(["h1", "h2", "h3", "h4", "p", "li", "table"]):
+    for node in soup.select("h1, h2, h3, h4, p, li, table, [id^='pricing-row-'], [role=row]"):
+        if node.get("role") == "row" and node.find_parent("table"):
+            continue
         if node.name in ("p", "li") and node.find_parent(["table", "li"]) is not None:
             continue
         if node.name in ("h1", "h2", "h3", "h4"):
@@ -190,6 +199,10 @@ def _html_to_normalized_markdown(raw_html: str, noise_selectors: list[str]) -> s
             txt = re.sub(r"\s+", " ", node.get_text(" ", strip=True))
             if txt:
                 lines.append(f"{'#' * lvl} {txt}")
+        elif node.get("role") == "row" or node.get("id", "").startswith("pricing-row-"):
+            # Grid-based price lists have no <table>. Keep model, time bands and rates together.
+            cells = [el.get_text(" ", strip=True) for el in node.find_all(recursive=False)]
+            lines.append("| " + " | ".join(cells) + " |")
         elif node.name == "table":
             for tr in node.find_all("tr"):
                 cells = [re.sub(r"\s+", " ", td.get_text(" ", strip=True)) for td in tr.find_all(["th", "td"])]
@@ -202,6 +215,17 @@ def _html_to_normalized_markdown(raw_html: str, noise_selectors: list[str]) -> s
     return "\n".join(lines)
 
 
+def _public_markdown(text: str) -> str:
+    """Strip documentation tooling metadata and retain prices embedded in HTML tables."""
+    text = text.lstrip("\ufeff").replace("\r\n", "\n")
+    text = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S).lstrip()
+    text = re.sub(r"\A> ## (?:Documentation Index|AI Agent Context)\n(?:>[^\n]*\n)*", "", text)
+    text = re.sub(r"<table\b[^>]*>.*?</table>", lambda m: _html_to_normalized_markdown(m[0], []),
+                  text, flags=re.I | re.S)
+    text = re.sub(r"(?:<br\s*/?>)+", " ", text, flags=re.I)
+    return re.sub(r"[ \t]{2,}", " ", text.replace(r"\-", "-")).strip()
+
+
 def _github_json_to_markdown(raw_json: str) -> str:
     import json
 
@@ -209,11 +233,11 @@ def _github_json_to_markdown(raw_json: str) -> str:
     if not isinstance(releases, list):
         return raw_json[:4000]
     parts: list[str] = []
-    for rel in releases[:5]:
+    for rel in releases:
         tag = rel.get("tag_name") or rel.get("name") or "release"
         published = rel.get("published_at") or ""
         body = (rel.get("body") or "").strip()
-        parts.append(f"## {tag} ({published[:10]})\n{body[:2000]}")
+        parts.append(f"## {tag} ({published[:10]})\n{body}")
     return "\n\n".join(parts)
 
 
@@ -306,8 +330,6 @@ def parse_litellm_pricing_json(raw_json: str, source_id: str = "litellm-model-pr
         )
         cache_str = f" | Cache ${cache_m}/1M" if cache_m is not None else ""
         lines.append(f"| {norm_id} | {vendor} | ${in_m} / 1M | ${out_m} / 1M{cache_str} | {ctx} ctx |")
-        if len(records) >= 40:
-            break
     return "\n".join(lines), records
 
 
@@ -359,8 +381,6 @@ def parse_openrouter_models_json(raw_json: str, source_id: str = "openrouter-mod
             }
         )
         lines.append(f"| {norm_id} | {vendor} | ${in_m} / 1M | ${out_m} / 1M | {ctx} ctx |")
-        if len(records) >= 40:
-            break
     return "\n".join(lines), records
 
 
@@ -407,7 +427,7 @@ def compute_source_health(source_type: str, fetch_mode: str, status_code: int, c
     return "PENDING", "尚未执行抓取"
 
 
-def _rss_atom_to_markdown(raw_xml: str, limit: int = 8) -> str:
+def _rss_atom_to_markdown(raw_xml: str, limit: int | None = None) -> str:
     """Parses RSS 2.0 (<item>) or Atom (<entry>) XML feeds into sectionized Markdown."""
     parts: list[str] = []
 
@@ -444,7 +464,7 @@ def _rss_atom_to_markdown(raw_xml: str, limit: int = 8) -> str:
                 elif cname in ("content", "description", "summary", "encoded") and ctext:
                     if len(ctext) > len(body):
                         body = ctext
-            clean_body = _clean_html(body)[:1800]
+            clean_body = _clean_html(body)
             header = title or "Update"
             if date_str:
                 header = f"{header} ({date_str})"
@@ -472,7 +492,7 @@ def _rss_atom_to_markdown(raw_xml: str, limit: int = 8) -> str:
         if link_el:
             link = (link_el.get("href") or link_el.get_text(" ", strip=True) or "").strip()
         body_el = item.find(["content", "encoded", "description", "summary"])
-        clean_body = _clean_html(body_el.get_text(" ", strip=True) if body_el else "")[:1800]
+        clean_body = _clean_html(body_el.get_text(" ", strip=True) if body_el else "")
         header = f"{title} ({date_str})" if date_str else title
         chunk_lines = [f"## {header}"]
         if clean_body:
@@ -825,8 +845,9 @@ class LocalL0L1Collector:
             return _rss_atom_to_markdown(raw_text), []
         if "github" in source_type and "api.github.com" in url_l:
             return _github_json_to_markdown(raw_text), []
-        if source_type == "markdown_raw" or url_l.endswith(".md"):
-            return raw_text[:20000], []
+        if source_type == "markdown_raw" or urlsplit(url_l).path.endswith((".md", "/llms.txt")):
+            if not re.match(r"\s*<(?:!doctype html|html)\b", raw_text, re.I):
+                return _public_markdown(raw_text), []
         return _html_to_normalized_markdown(raw_text, noise_selectors), []
 
     def _get_with_retry(self, client: httpx.Client, url: str, headers: dict[str, str], retries: int = 1) -> httpx.Response:
@@ -1007,7 +1028,7 @@ class LocalL0L1Collector:
                         rresp = self._get_with_retry(client, r_url, {"User-Agent": self.user_agent}, retries=0)
                         if rresp.status_code < 400 and len(rresp.text.strip()) >= 80:
                             raw_text = rresp.text
-                            md = raw_text[:20000]
+                            md = raw_text
                             fetch_mode = "reader_proxy"
                     elif (not md.strip() and src["source_type"] == "pricing_table"
                           and primary_url.startswith("https://")

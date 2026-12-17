@@ -73,9 +73,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/radar_actions.db
-          key: radar-live-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: radar-live-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            radar-live-v1-
+            radar-live-v2-
 
       - name: Run zero-server digest & optional push
         env:

@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/scheduled-digest.yml
       - services/python-agent/src/radar_agent/automation/digest_runner.py
+      - services/python-agent/src/radar_agent/gateway/render.py
   schedule:
     # 每天 01:00 UTC（北京时间 09:00）自动抓取并生成简报
     - cron: "0 1 * * *"
